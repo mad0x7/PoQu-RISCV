@@ -1,6 +1,7 @@
 <h1 align="center">PoQu RISC-V</h1>
 <p align="center"><strong>Classical and post-quantum secure boot on an Arty A7-100T FPGA</strong></p>
-<img width="4800" height="2700" alt="Secure-Boot SoC Diagram" src="https://github.com/user-attachments/assets/98c6c68d-b5b3-4a84-a897-00bad34fc04d" />
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/6a408a01-d8ab-42f8-84bd-a0db76594359" />
+
 <p align="center">
   <a href="#three-boots-on-one-board">Board demonstration</a> ·
   <a href="docs/reports/project-report.pdf">Project report (PDF)</a> ·
