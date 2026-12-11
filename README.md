@@ -1,68 +1,84 @@
-# PoQu RISC-V
+<h1 align="center">PoQu RISC-V</h1>
+<p align="center"><strong>Classical and post-quantum secure boot on an Arty A7-100T FPGA</strong></p>
+<p align="center">
+  <a href="#three-boots-on-one-board">Board demonstration</a> ·
+  <a href="docs/reports/project-report.pdf">Project report (PDF)</a> ·
+  <a href="docs/reports/team-presentation.pdf">Slides (PDF)</a> ·
+  <a href="docs/reproduce.md">Reproduce the results</a>
+</p>
 
-**How does a device know which software to trust when it powers on?** The program that runs a device is called *firmware*. It often lives in flash memory, where it can be replaced. We built a small RISC-V computer on a programmable chip (an FPGA) that checks its firmware before allowing even its first instruction to run.
+A device can read its firmware from flash memory as soon as it powers on. But how does it know that the program it found is the one it should run? We built **PoQu RISC-V**, a small RISC-V computer on a programmable chip (an FPGA), to answer that question. Its startup software checks the firmware. A guard in the hardware prevents the processor from executing the application until those checks pass.
 
-On a physical **Digilent Arty A7-100T**, we tried three programs against the same startup checks. The approved program ran. A modified copy did not. An older copy with valid signatures did not run either: its version was below the allowed minimum. [See what the board printed in all three cases.](fpga/evidence/README.md)
+The most revealing test was a **correctly signed but outdated program**. Our board refused to run it. A modified copy of the current program also stopped, but for a different reason: its contents had changed. Only the approved current version ran and printed its own success message.
 
-The **post-quantum** part is a digital signature designed to resist attacks by future quantum computers. It runs on ordinary digital hardware. This is **not quantum cryptography**: the project uses neither a quantum computer nor a quantum communication channel.
-
-[Project report (PDF)](docs/reports/project-report.pdf) · [Team presentation (PDF)](docs/reports/team-presentation.pdf) · [Project map](docs/project-map.md) · [Reproduce the results](docs/reproduce.md)
-
-[<img src="fpga/evidence/images/arty-a7-100t.jpg" alt="Our Digilent Arty A7 board, with the Artix-7 100T FPGA at its center" width="350">](fpga/evidence/images/arty-a7-100t.jpg)
-
-*The chip at the center of our Arty A7 board holds the processor, accelerator and boot guard described below.*
+<p align="center">
+  <a href="fpga/evidence/images/full/arty-a7-100t-labeled.jpg"><img src="fpga/evidence/images/full/arty-a7-100t-labeled.jpg" width="600" alt="Full photograph of the Digilent Arty A7-100T: marker 1 points to the micro-USB connection and marker 2 to the Artix-7 FPGA."></a><br>
+  <strong>The board on our bench.</strong> ① Micro-USB connection for serial output. ② Artix-7 100T FPGA running our design.
+</p>
 
 ## What we built
 
-| Perspective | The engineering work |
-| --- | --- |
-| **Electronics and communication engineering (ECE)** | We brought up the 32-bit Ibex RISC-V processor on the FPGA, ran bare-metal C and read its output over a serial port (UART). We then connected the processor, on-chip memory, an external flash reader and a custom arithmetic accelerator into one system-on-chip (SoC). We verified the logic in simulation and checked timing and resource use after routing the design in Vivado. [Hardware milestones](docs/project-map.md) · [Routed design reports](fpga/evidence/implementation) |
-| **Cybersecurity** | The startup program requires two signatures on the same firmware description: **ECDSA P-256** (classical) and **ML-DSA-44** (post-quantum). It also checks the firmware version and authenticates a separate encrypted data record. Hardware enforces the result: unchecked memory cannot execute, and verified code cannot be overwritten until reset. [Boot policy and threat model](docs/architecture.md) |
+**Electronics and communication engineering.** We brought up the 32-bit Ibex RISC-V processor on the FPGA and ran a bare-metal C program that printed over the serial port (UART). We then connected Ibex to on-chip memory, a flash reader, a custom arithmetic accelerator and the execution guard. Together these form a system-on-chip (SoC). [Hardware milestones](docs/project-map.md) · [Vivado implementation reports](fpga/evidence/implementation)
 
-![Boot path from external flash through the trusted Ibex boot ROM to guarded RAM, with a hardware accelerator for the post-quantum signature math.](docs/images/boot-path.svg)
+**Cybersecurity.** The startup software requires two digital signatures on the same firmware description: **ECDSA P-256** (classical) and **ML-DSA-44** (post-quantum). “Post-quantum” means the signature is designed to resist attacks by future quantum computers. It runs on ordinary digital hardware; this is not quantum cryptography and uses no quantum communication channel. [Boot policy and trust model](docs/architecture.md)
 
-### From power-on to the first instruction
+### From power-on to the first application instruction
 
-1. **Read, but don't run.** A trusted startup program in read-only memory checks the image format and version. It copies the candidate firmware from flash to RAM, where execution is still blocked.
-2. **Verify the copy.** The program hashes the RAM copy with SHA-256 and checks both signatures on the description containing that hash. A number-theoretic transform (NTT) accelerator handles repeated polynomial arithmetic for ML-DSA; software still makes the signature decision.
-3. **Unlock only the checked bytes.** The startup program checks the separate record with HMAC-SHA-256 before decrypting it with AES-128-CTR. If every check passes, it tells the hardware guard exactly which bytes may execute. Otherwise it stops without handing control to the firmware.
+<p align="center">
+  <a href="docs/images/boot-path.svg"><img src="docs/images/boot-path.svg" width="840" alt="Flash is read as data. The trusted boot ROM checks the image and record, using the NTT accelerator for signature math. Only the verified RAM region becomes executable."></a><br>
+  <strong>The boot path.</strong> Read left to right: external flash → trusted startup code → guarded application memory.
+</p>
 
-## Evidence and limits
+1. **Read, but don't run.** The processor starts in trusted read-only memory (ROM), checks the image format and minimum version, and copies the candidate firmware from flash into RAM. Execution from RAM is still blocked.
+2. **Verify the copy.** The ROM hashes those RAM bytes with SHA-256 and checks both signatures on the description containing that hash. A number-theoretic transform (NTT) accelerator handles polynomial arithmetic for ML-DSA; software still decides whether the signature is valid.
+3. **Unlock only what passed.** The ROM authenticates a separate data record with HMAC-SHA-256 before decrypting it with AES-128-CTR. Only then does the guard let the processor execute the verified bytes and prevent further writes to them until reset.
 
-| Where the result came from | What it shows |
-| --- | --- |
-| [Physical FPGA: three serial captures](fpga/evidence/README.md) | Version 2 booted; a changed payload stopped at the hash check; signed version 1 stopped at the version check. These are board observations, not simulator output. |
-| [Full-system simulation: 13 cases](fpga/evidence/secure-boot-matrix.txt) | Two accepted boots and eleven expected rejections. The [testbench](simulation/README.md) also checks the execution guard and that rejected storage leaves no plaintext for the application. |
-| [FPGA implementation](fpga/evidence/implementation) | The routed design met its 25 MHz target: +6.444 ns setup slack, +0.058 ns hold slack; 4,404 lookup tables, 2,536 registers, 82 block RAM tiles and 5 DSP blocks. |
-| [Accelerator benchmark on simulated Ibex](hardware/soc_prototype/docs/SIMULATION_RESULTS.md) | Offloading the forward transform reduced cycles from 79,548 to 53,144 (33.19%). A complete ML-DSA-44 verification fell from 5,158,599 to 4,834,935 cycles (6.27%). These are CPU cycles, **not** a measured reduction in board boot time. |
+## Three boots on one board
 
-![Serial output from the physical board: the version passed, the SHA-256 hash did not match, and the firmware was rejected.](fpga/evidence/images/digest.png)
+On 8 December 2026, we tested three flash images against the **same boot ROM**. Each capture below is the full serial terminal image from the physical Arty board, not a simulation. Select an image to read it at its original resolution.
+
+<p align="center">
+  <a href="fpga/evidence/images/full/valid.png"><img src="fpga/evidence/images/full/valid.png" width="820" alt="Physical board accepts version 2, verifies both signatures and the data record, hands off, and prints CORRECT FIRMWARE Booted."></a><br>
+  <strong>1 · Approved firmware runs.</strong> The ROM prints <code>HANDOFF</code>. The next line, <code>CORRECT FIRMWARE Booted</code>, comes from the application itself.
+</p>
 
 <details>
-<summary>Compare the other two serial captures from the same FPGA</summary>
+<summary><strong>Compare the two rejections: changed contents versus an old version</strong></summary>
 
-**Approved firmware — the application itself prints the final line.**
+<p align="center">
+  <a href="fpga/evidence/images/full/digest.png"><img src="fpga/evidence/images/full/digest.png" width="820" alt="Physical board accepts the version, then reports SHA-256 mismatch and rejects the modified firmware."></a><br>
+  <strong>2 · Modified firmware stops at the hash check.</strong> The version passes, but <code>SHA-256 mismatch</code> shows the bytes no longer match the signed description.
+</p>
 
-![Physical board accepts version 2, hands off control and prints CORRECT FIRMWARE Booted.](fpga/evidence/images/valid.png)
-
-**Older signed firmware — the version check stops it before hashing.**
-
-![Physical board rejects version 1 because the minimum allowed version is 2.](fpga/evidence/images/rollback.png)
+<p align="center">
+  <a href="fpga/evidence/images/full/rollback.png"><img src="fpga/evidence/images/full/rollback.png" width="820" alt="Physical board reports image version 1 below the minimum of 2, then prints ROLLBACK detected. Firmware rejected."></a><br>
+  <strong>3 · Older signed firmware stops at the version check.</strong> Version 1 is below the minimum of 2. The ROM rejects it before hashing or verifying signatures.
+</p>
 
 </details>
 
-**What secure boot does not promise:** it checks that firmware is authorized and unchanged, not that it is bug-free. This research prototype trusts the FPGA configuration and boot ROM, uses public demo storage keys, and enforces a fixed version floor, not a persistent rollback counter. It is not a certified security product; physical attacks and side-channel resistance were not evaluated. [Trust boundary](docs/architecture.md#trust-boundary) · [Future work](docs/project-comparison-and-future-scope.md)
+[Board evidence and programming records](fpga/evidence/README.md) · [Matched images for replay](fpga/programming/README.md)
+
+## Evidence and limits
+
+| Engineering question | Measured result |
+| --- | --- |
+| **Does the policy hold beyond the three board runs?** | The [full-system simulation](fpga/evidence/secure-boot-matrix.txt) exercised 13 cases: two accepted boots and eleven expected rejections. The [testbench](simulation/README.md) also checked the execution guard and that a rejected record left no plaintext for the application. |
+| **Did the design meet its FPGA timing target?** | At **25 MHz**, the [routed design](fpga/evidence/implementation) had +6.444 ns setup slack and +0.058 ns hold slack. It used 4,404 lookup tables, 2,536 registers, 82 block RAM tiles and 5 DSP blocks. |
+| **How much work did the accelerator save?** | In a [matched Ibex simulation](hardware/soc_prototype/docs/SIMULATION_RESULTS.md), forward NTT fell from 79,548 to 53,144 cycles (**33.19% fewer**). A complete ML-DSA-44 verification fell from 5,158,599 to 4,834,935 cycles (**6.27% fewer**). These are simulated CPU cycles, not measured board boot times. |
+
+Secure boot checks authorization and integrity, **not whether the approved program is bug-free**. This research prototype trusts its FPGA configuration and boot ROM, uses public demo storage keys, and enforces a fixed minimum version rather than a persistent rollback counter. Physical attacks and side-channel resistance were not evaluated. [Trust boundary](docs/architecture.md#trust-boundary) · [Future work](docs/project-comparison-and-future-scope.md)
 
 ## Explore the repository
 
-| Directory | Start here for… |
+| Directory | What to look for |
 | --- | --- |
-| [hardware/](hardware/README.md) | The processor bring-up, NTT peripheral, bus interface, flash reader and execution guard. |
-| [software/](software/README.md) | Boot ROM, example firmware, C and Python cryptography, ML-DSA implementation and test vectors. |
-| [simulation/](simulation/README.md) | The simulated board, boot scenarios and standalone guard tests. |
-| [fpga/](fpga/README.md) | Vivado scripts, [13 FPGA builds and eight matched flash images](fpga/programming/INVENTORY.md), board captures and reports. |
+| [hardware/](hardware/README.md) | Ibex bring-up, NTT accelerator, bus interface, flash reader and execution guard. |
+| [software/](software/README.md) | Boot ROM, example firmware, C and Python cryptography, ML-DSA library and test vectors. |
+| [simulation/](simulation/README.md) | Full-system boot scenarios and standalone guard tests. |
+| [fpga/](fpga/README.md) | Vivado scripts, board captures, routed reports and the [catalog of 13 FPGA builds and eight flash images](fpga/programming/INVENTORY.md). |
 | [tools/](tools) | Firmware and test-image builders, simulation runner and serial capture tools. |
-| [docs/](docs/project-map.md) | The design story, engineering guides, reports and [inventory of public versus lab-only material](docs/record-inventory.md). |
+| [docs/](docs/project-map.md) | Project milestones, engineering guides, reports and [what is public versus lab-only](docs/record-inventory.md). |
 
 ## Try it without a board
 
@@ -74,6 +90,6 @@ cd PoQu-RISCV
 make check
 ```
 
-This checks the classical crypto, 115 supported ML-DSA test vectors, the NTT and the boot guard. To see the whole boot in simulation, follow the [toolchain and simulation guide](docs/reproduce.md). To replay the recorded demo on an Arty A7-100T, use the [matched board images](fpga/programming/README.md).
+This checks the classical cryptography, 115 supported ML-DSA test vectors, the NTT and the boot guard. To run the whole boot sequence in simulation, follow the [build and test guide](docs/reproduce.md).
 
-**Team:** Shaunak Guchhait brought up Ibex on the Arty A7-100T and [ran custom C over UART](fpga/evidence/images/ibex-custom.png). Madhav contributed the ML-DSA and NTT baseline; Chirag Khanna contributed the classical cryptography implementations. The integrated secure-boot demonstration is a team result. [Original contributions and evidence](docs/contributions.md) · [Licensing](LICENSE)
+**Team:** Shaunak Guchhait brought up Ibex on the Arty A7-100T and [ran custom C over UART](fpga/evidence/images/ibex-custom.png). Madhav contributed the ML-DSA and NTT baseline; Chirag Khanna contributed the classical cryptography implementations. The integrated secure-boot demonstration is a team result. [Contributions and evidence](docs/contributions.md) · [Licensing](LICENSE)
