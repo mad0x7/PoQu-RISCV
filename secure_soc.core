@@ -1,6 +1,6 @@
 CAPI=2:
-name: local:quantacrypt:secure_soc:1.0
-description: QuantaCrypt hybrid secure-boot SoC
+name: local:poqu_riscv:secure_soc:1.0
+description: PoQu RISC-V hybrid secure-boot SoC
 filesets:
   rtl:
     depend: [lowrisc:ibex:ibex_top]

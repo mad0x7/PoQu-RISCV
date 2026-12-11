@@ -1,4 +1,4 @@
-# QuantaCrypt firmware, memory and verification
+# PoQu RISC-V firmware, memory and verification
 
 The final design runs two separately built bare-metal RISC-V programs. The **boot loader** starts from trusted ROM and decides whether the candidate may run. The **demo payload** arrives as signed data in flash and executes from RAM after approval. Earlier firmware brought up the CPU and measured ML-DSA operation modes from initialized RAM. That progression matters when identifying which build a result belongs to. [Bring-up firmware](../../hardware/ibex_setup/sw/main.c) · [Prototype firmware](../../hardware/soc_prototype/sw/demo_main.c) · [December build and boot, §§5–7](../../fpga/lab-integration/docs/2026-12-07-secure-boot-work-log.md)
 
@@ -14,9 +14,9 @@ The final design runs two separately built bare-metal RISC-V programs. The **boo
 | Demo payload | A separate RV32 executable with entry at `0x20000000`. It checks the recovered record length and plaintext, then reports success through UART and GPIO. Its documented raw program was **201 bytes**, padded to **204 bytes** for the package. |
 | Host builder and test fixtures | Cross-compiles and links the two programs, emits the ROM initialization, signs canonical firmware metadata with the two demo signing keys, makes the encrypted/authenticated record and prepares positive and negative test data. Signing private keys stay with the build machine. |
 
-[Minimal project and build](../../hardware/ibex_setup/README.md) · [Prototype image descriptions](../../hardware/soc_prototype/README.md) · [Loader and payload build record, §5](../../fpga/lab-integration/docs/2026-12-07-secure-boot-work-log.md) · [Exact Desktop build, §2.3](../../fpga/lab-integration/QuantaCrypt-SoC-Work-Report-2026-12-07.docx)
+[Minimal project and build](../../hardware/ibex_setup/README.md) · [Prototype image descriptions](../../hardware/soc_prototype/README.md) · [Loader and payload build record, §5](../../fpga/lab-integration/docs/2026-12-07-secure-boot-work-log.md) · [Exact Desktop build, §2.3](../../fpga/lab-integration/soc-work-report-2026-12-07.docx)
 
-The **ELF** and link map identify program sections and entry points. The **`boot.mem`** file initializes ROM when Vivado builds the **`secure_arty_top.bit`** configuration. The matching **`flash-slot.bin`** contains the signed firmware package and protected record that the loader reads later. The intended combined programming image places that slot and the configuration at their assigned flash offsets. Verification depends on pairing a slot with the ROM whose keys it was built for. [Artifact identities and flash plan, §§10–11](../../fpga/lab-integration/QuantaCrypt-SoC-Work-Report-2026-12-07.docx)
+The **ELF** and link map identify program sections and entry points. The **`boot.mem`** file initializes ROM when Vivado builds the **`secure_arty_top.bit`** configuration. The matching **`flash-slot.bin`** contains the signed firmware package and protected record that the loader reads later. The intended combined programming image places that slot and the configuration at their assigned flash offsets. Verification depends on pairing a slot with the ROM whose keys it was built for. [Artifact identities and flash plan, §§10–11](../../fpga/lab-integration/soc-work-report-2026-12-07.docx)
 
 ## Where the bytes live
 
@@ -28,7 +28,7 @@ The **ELF** and link map identify program sections and entry points. The **`boot
 | Two coefficient BRAM banks | Accessed through the NTT’s MMIO register window at `0x80002000`. | Hold intermediate coefficients for both transform shares. The CPU driver exchanges words through registers. The core scrubs its banks before reuse. |
 | External nonvolatile QSPI flash | Intended configuration at flash offset `0x000000`, firmware package at `0x800000`, protected record at `0x820000`. | Holds bytes through power-off. ROM draws four-byte reads through the FPGA’s read-only SPI peripheral. These offsets belong to the flash chip. The CPU uses SPI MMIO at `0x80003000` and polls its status register to get those bytes. |
 
-The December memory report accounts for 64 BRAM tiles for system RAM, 16 for the ROM and two for the NTT, totaling 82 of 135. **ROM** describes the read-only CPU interface for those bytes. **BRAM** describes the physical memory resources implementing the ROM and other memories inside the FPGA. [Secure memory map](../architecture.md#hardware-and-address-map) · [BRAM breakdown, §8](../../fpga/lab-integration/QuantaCrypt-SoC-Work-Report-2026-12-07.docx)
+The December memory report accounts for 64 BRAM tiles for system RAM, 16 for the ROM and two for the NTT, totaling 82 of 135. **ROM** describes the read-only CPU interface for those bytes. **BRAM** describes the physical memory resources implementing the ROM and other memories inside the FPGA. [Secure memory map](../architecture.md#hardware-and-address-map) · [BRAM breakdown, §8](../../fpga/lab-integration/soc-work-report-2026-12-07.docx)
 
 ## What we authenticate
 

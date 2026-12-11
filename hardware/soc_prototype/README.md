@@ -12,7 +12,7 @@ The working original NTT remains in `ntt_accelerator/rtl`. The new implementatio
 is `ntt_accelerator/optimized/rtl/ntt_accelerator.sv`. They have the same module name:
 select **one** in each build. The supplied standalone design remains usable.
 
-Ibex came from the requested QuantaCrypt repository, revision
+Ibex came from the requested PoQu RISC-V repository, revision
 `aa52118f32ba2d64b7b2bc6d5079a82a63bb9e43`. Its setup pins upstream lowRISC Ibex at
 `af456e25575013668ab56725268126f6b0feca35`. The imported bring-up package is in
 `ibex_setup`; the integrated design is separate here.

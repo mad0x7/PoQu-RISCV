@@ -2,7 +2,7 @@
 
 **Historical milestone.** This records the lab state at the time. For the current paths and final results, use the [reproduction guide](../../docs/reproduce.md) and [board evidence](../../fpga/evidence/README.md).
 
-**Project:** QuantaCrypt — Ibex RISC-V, ML-DSA, and FPGA acceleration  
+**Project:** PoQu RISC-V — Ibex RISC-V, ML-DSA, and FPGA acceleration
 **Document updated:** 22 November 2026  
 **Board:** Digilent Arty A7-100T, FPGA `xc7a100tcsg324-1`  
 **Time convention:** India Standard Time, UTC+05:30, unless explicitly marked UTC

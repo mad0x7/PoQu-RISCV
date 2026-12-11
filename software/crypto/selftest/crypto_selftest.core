@@ -1,5 +1,5 @@
 CAPI=2:
-name: local:quantacrypt:crypto_selftest:0.1
+name: local:poqu_riscv:crypto_selftest:0.1
 description: Standalone crypto known-answer tests on the minimal Ibex SoC
 filesets:
   sim:

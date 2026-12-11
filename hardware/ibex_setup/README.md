@@ -1,6 +1,6 @@
 # Ibex setup — Arty A7-100T
 
-FPGA bring-up for QuantaCrypt, contributed by
+FPGA bring-up for PoQu RISC-V, contributed by
 **[shaunakg08s](https://github.com/shaunakg08s)**.
 
 This package connects the lowRISC Ibex RISC-V CPU to 64 KiB of block RAM,
@@ -102,7 +102,7 @@ location of your choice, set a path containing only letters, digits, `_`,
 `-`, `.`, and `/`:
 
 ```sh
-export BUILD_ROOT="$HOME/quantacrypt-build/ibex"
+export BUILD_ROOT="$HOME/poqu-riscv-build/ibex"
 ```
 
 Without `BUILD_ROOT`, each copy of this setup uses its own directory under the

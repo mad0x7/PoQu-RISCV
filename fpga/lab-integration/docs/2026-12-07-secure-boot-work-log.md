@@ -1,4 +1,4 @@
-# QuantaCrypt-RISC-V: Secure Boot SoC Work Log
+# PoQu RISC-V: Secure Boot SoC Work Log
 
 **Historical milestone.** This records the lab state at the time. For the current paths and final results, use the [reproduction guide](../../../docs/reproduce.md) and [board evidence](../../../fpga/evidence/README.md).
 
@@ -24,7 +24,7 @@ We turned the existing **Ibex + NTT accelerator prototype** and the teammate’s
 
 ## 1. Reviewed and preserved the starting point
 
-We began with two sources of local project work. `~/Desktop/fpga_preparation` contained the working Ibex and BRAM-based NTT integration, the ML-DSA-44 library, prototype startup and UART code, and the existing test infrastructure. We reviewed its prototype targets, SoC source and memory map, build configuration, firmware driver, and prior simulation evidence. `~/Desktop/Encryption_algo` contained the teammate’s SHA-256, ECDSA P-256, AES-128-CTR, and HMAC-SHA-256 implementations in C and Python. We also checked the [team GitHub algorithm reference at its recorded revision](https://github.com/mad0x7/quantacrypt-riscv/tree/f1886781b98ef2cc62dfa3193139a621d54cb161/algorithms).
+We began with two sources of local project work. `~/Desktop/fpga_preparation` contained the working Ibex and BRAM-based NTT integration, the ML-DSA-44 library, prototype startup and UART code, and the existing test infrastructure. We reviewed its prototype targets, SoC source and memory map, build configuration, firmware driver, and prior simulation evidence. `~/Desktop/Encryption_algo` contained the teammate’s SHA-256, ECDSA P-256, AES-128-CTR, and HMAC-SHA-256 implementations in C and Python. We also checked the [team GitHub algorithm reference at its recorded revision](https://api.github.com/repositories/1442875932/contents/algorithms?ref=f1886781b98ef2cc62dfa3193139a621d54cb161).
 
 The earlier prototype was useful because Ibex already communicated with the NTT accelerator through **memory-mapped I/O (MMIO)**: the CPU reads and writes device registers at fixed addresses. The old Ibex and NTT tests showed that these blocks could compute and communicate. The old prototype could also run ML-DSA demonstrations from its initialized RAM. But that RAM was writable and executable from the start. There was no verified path that read an external image, established who signed it, and prevented execution until the result was accepted. The teammate’s algorithms were not connected to that path either. Simply copying their C files into the folder would not have made a secure-boot SoC.
 
@@ -250,7 +250,7 @@ The later Desktop run selects only `valid storage digest`. That shorter run is s
 - The third case prints `REJECT DIGEST` before either signature succeeds or storage is considered. It demonstrates that the executed bytes must match what the manifest binds.
 - Each ends with `PASS after … clocks`. The screenshot’s three counts are **68,864,627**, **68,792,511**, and **767,134** simulated clocks. These are counts to the observed test verdict, including startup, I/O, computation and UART. They are not elapsed time on a physical board, a device frequency measurement, or proof of NTT speedup. The separate full run uses a separately built set of artifacts and does not have to report identical counts.
 
-`REJECT` is a firmware decision. `PASS` is the independent testbench saying that this was the right decision. A presentation title that captures both is **“QuantaCrypt Secure Boot SoC — Valid Boot and Tamper Rejection in RTL Simulation.”**
+`REJECT` is a firmware decision. `PASS` is the independent testbench saying that this was the right decision. A presentation title that captures both is **“PoQu RISC-V Secure Boot SoC — Valid Boot and Tamper Rejection in RTL Simulation.”**
 
 ## 10. Reproduce the work without a board
 
@@ -272,7 +272,7 @@ make sim
 
 `make test` runs the host tests, guard, NTT, baseline and full secure simulation in one command. A `CASES=...` override selects a subset, so omit it when you want the full 13-case test. The first simulator build may take longer than subsequent runs. `make build` is already a dependency of `make sim`.
 
-For visual inspection of signals, run `CASES=format WAVE=1 make sim`. The short case makes the file easier to inspect in GTKWave. The trace is normally `build/sim/local_quantacrypt_secure_soc_1.0/sim-verilator/secure.fst`. Start with `spi_cs_no`, `spi_sck_o`, `spi_mosi_o`, `spi_miso_i`, `boot_unlocked_o`, `uart_tx_o` and `led_o`. For a format rejection, the flash is read and the UART emits a verdict without the lock opening. A whole boot trace can be much larger. See the [simulation guide](../../../simulation/README.md) and [presentation checklist](presentation_tests.md).
+For visual inspection of signals, run `CASES=format WAVE=1 make sim`. The short case makes the file easier to inspect in GTKWave. The trace is normally `build/sim/local_poqu_riscv_secure_soc_1.0/sim-verilator/secure.fst`. Start with `spi_cs_no`, `spi_sck_o`, `spi_mosi_o`, `spi_miso_i`, `boot_unlocked_o`, `uart_tx_o` and `led_o`. For a format rejection, the flash is read and the UART emits a verdict without the lock opening. A whole boot trace can be much larger. See the [simulation guide](../../../simulation/README.md) and [presentation checklist](presentation_tests.md).
 
 ## 11. What the work proves, and where its limits are
 

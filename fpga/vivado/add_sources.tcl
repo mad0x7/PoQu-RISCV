@@ -4,7 +4,7 @@ if {[get_property PART [current_project]] ne "xc7a100tcsg324-1"} {
   error "Create or open a Vivado RTL project for xc7a100tcsg324-1 first"
 }
 if {![file isfile [file join $qc_inventory sources.tcl]]} {
-  error "Run make vivado-files from the QuantaCrypt project folder first"
+  error "Run make vivado-files from the PoQu RISC-V project folder first"
 }
 source [file join $qc_inventory sources.tcl]
 
@@ -26,4 +26,4 @@ set_property include_dirs [lmap path $includes {file normalize [file join $qc_in
 set_property verilog_define {SYNTHESIS FPGA_XILINX} $design_sources
 set_property top secure_arty_top $design_sources
 update_compile_order -fileset sources_1
-puts "QuantaCrypt sources added. Top: secure_arty_top (Ibex + NTT + secure boot)"
+puts "PoQu RISC-V sources added. Top: secure_arty_top (Ibex + NTT + secure boot)"

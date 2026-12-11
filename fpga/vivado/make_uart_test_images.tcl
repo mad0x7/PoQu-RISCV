@@ -3,9 +3,9 @@ set firmware_dir [file join $project_dir build firmware]
 set bit_file [file join [get_property DIRECTORY [get_runs impl_1]] secure_arty_top.bit]
 set rom_file [file join $firmware_dir boot.mem]
 set images {
-    flash-slot.bin quantacrypt_flash_trace.mcs
-    flash/digest.bin quantacrypt_bad_digest_trace.mcs
-    flash/rollback.bin quantacrypt_rollback_trace.mcs
+    flash-slot.bin poqu_riscv_flash_trace.mcs
+    flash/digest.bin poqu_riscv_bad_digest_trace.mcs
+    flash/rollback.bin poqu_riscv_rollback_trace.mcs
 }
 
 foreach input [list $bit_file $rom_file] {

@@ -1,6 +1,6 @@
-# Cryptographic Algorithms Used in the QuantaCrypt RISC-V Project
+# Cryptographic Algorithms Used in the PoQu RISC-V Project
 
-**Project:** QuantaCrypt RISC-V --- secure boot and protected external
+**Project:** PoQu RISC-V --- secure boot and protected external
 storage\
 **Workstream:** Python reference implementations, bare-metal RV32 C
 implementations, FPGA algorithm checks, and team integration\

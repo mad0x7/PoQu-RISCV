@@ -22,7 +22,7 @@ PLATFORM = ROOT / 'hardware/soc_prototype/sw'
 DEFINE = dict(re.findall(r'^#define (QC_\w+) (0x[0-9a-fA-F]+|[0-9]+)u$',
                          (BOOT / 'format.h').read_text(), flags=re.M))
 AES_KEY = bytes.fromhex('ba3d469674c9684aa75cc9fc22591cd7')
-MAC_KEY = hashlib.sha256(b'QuantaCrypt public demo record MAC key').digest()
+MAC_KEY = hashlib.sha256(b'PoQu RISC-V public demo record MAC key').digest()
 IMAGE_LIMIT = int(DEFINE['QC_IMAGE_LIMIT'], 0)
 SLOT = int(DEFINE['QC_BOOT_SLOT'], 0)
 RECORD_OFFSET = int(DEFINE['QC_STORAGE_SLOT'], 0) - SLOT
@@ -116,7 +116,7 @@ def main():
         return header + classical + pq + payload
 
     def record_package(counter):
-        cleartext = b'QuantaCrypt authenticated record'
+        cleartext = b'PoQu RISC-V authenticated record'
         metadata = struct.pack('<4s4I16s', b'QCR1', 1, 1, 1, len(cleartext), counter)
         assert len(metadata) == int(DEFINE['QC_RECORD_METADATA'], 0)
         ciphertext = openssl('enc', '-aes-128-ctr', '-K', AES_KEY.hex(), '-iv', counter.hex(), data=cleartext)

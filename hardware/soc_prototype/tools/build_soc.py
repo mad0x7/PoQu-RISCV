@@ -28,12 +28,12 @@ def main():
     if not fusesoc: raise RuntimeError('Install FuseSoC/Edalize first (see README)')
     saved_out=directory/('soc_'+a.target)
     # GNU Make/Verilator explicitly reject spaces in the build directory.
-    out=Path(tempfile.mkdtemp(prefix='quantacrypt-sim-')) if a.target=='sim' else saved_out
+    out=Path(tempfile.mkdtemp(prefix='poqu-riscv-sim-')) if a.target=='sim' else saved_out
     out.mkdir(exist_ok=True)
     log=directory/(a.target+'.log')
     base=[fusesoc,'--cores-root='+str(ibex),'--cores-root='+str(ROOT),'run',
           '--build-root='+str(out),'--target='+a.target]
-    core=['local:quantacrypt:ntt_soc:0.1','--MEM_FILE=program.mem']
+    core=['local:poqu_riscv:ntt_soc:0.1','--MEM_FILE=program.mem']
     try:
         with log.open('w') as stream:
             run(base+['--setup']+core,cwd=ROOT,stdout=stream,stderr=subprocess.STDOUT)

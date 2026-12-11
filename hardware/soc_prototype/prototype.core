@@ -1,5 +1,5 @@
 CAPI=2:
-name: local:quantacrypt:ntt_soc:0.1
+name: local:poqu_riscv:ntt_soc:0.1
 description: Ibex plus BRAM NTT prototype, 256 KiB RAM at 25 MHz
 filesets:
   rtl:

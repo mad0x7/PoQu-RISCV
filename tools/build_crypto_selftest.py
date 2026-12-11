@@ -54,7 +54,7 @@ def fusesoc(flow):
     env = os.environ.copy()
     env['PATH'] = str(executable.parent) + os.pathsep + env.get('PATH', '')
     target = 'sim' if simulation else 'synth'
-    core = 'local:quantacrypt:crypto_selftest:0.1' if simulation else 'local:secureboot:minimal_soc:0.1'
+    core = 'local:poqu_riscv:crypto_selftest:0.1' if simulation else 'local:secureboot:minimal_soc:0.1'
     work = OUT / flow
     command = [
         executable, f'--cores-root={IBEX / "third_party/ibex"}', f'--cores-root={IBEX}', f'--cores-root={SELFTEST}', 'run',

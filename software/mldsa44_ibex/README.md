@@ -49,7 +49,7 @@ Requirements: GCC or a compatible C11 compiler, GNU Make, and Python 3 for ACVP
 tests. No Python packages are needed. `make sanitize` additionally needs GCC's
 address/undefined-behavior sanitizer runtime.
 
-From the PoQu-RISCV repository root:
+From the PoQu RISC-V repository root:
 
 ```sh
 cd "software/mldsa44_ibex"
@@ -98,7 +98,7 @@ Use a Simple System configuration supporting **RV32IMC and machine CSRs**, such
 as the project's `small` configuration. Set the package path as appropriate for
 the machine holding your Ibex checkout.
 
-Starting at the PoQu-RISCV repository root, set `IBEX_ROOT` to your separate checkout with a built Simple System simulator:
+Starting at the PoQu RISC-V repository root, set `IBEX_ROOT` to your separate checkout with a built Simple System simulator:
 
 ```sh
 MLDSA_DIR="$PWD/software/mldsa44_ibex"

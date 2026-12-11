@@ -11,7 +11,7 @@ static void print(const char *message) {
 }
 
 __attribute__((section(".text.entry"), noreturn)) void payload_entry(void) {
-  static const unsigned char expected[] = "QuantaCrypt authenticated record";
+  static const unsigned char expected[] = "PoQu RISC-V authenticated record";
   const volatile struct qc_record_output *record =
       (const volatile struct qc_record_output *)(uintptr_t)QC_RECORD_RAM;
   unsigned diff = record->length ^ (sizeof expected - 1);

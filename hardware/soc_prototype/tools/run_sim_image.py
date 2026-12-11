@@ -26,7 +26,7 @@ def main():
     build=json.loads((directory/'build_report.json').read_text())
     image=directory/'program.mem'
     if hashlib.sha256(image.read_bytes()).hexdigest()!=build['mem_sha256']:raise RuntimeError('Firmware image hash mismatch')
-    work=Path(tempfile.mkdtemp(prefix='quantacrypt-image-'))
+    work=Path(tempfile.mkdtemp(prefix='poqu-riscv-image-'))
     import shutil
     shutil.copyfile(binaries[0],work/'Vibex_ntt_soc');(work/'Vibex_ntt_soc').chmod(0o755)
     shutil.copyfile(image,work/'program.mem')

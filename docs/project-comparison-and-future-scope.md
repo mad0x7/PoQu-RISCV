@@ -1,10 +1,10 @@
-# QuantaCrypt-RISC-V: Differentiation, Evidence, and Future Scope
+# PoQu RISC-V: Differentiation, Evidence, and Future Scope
 
 **Evidence snapshot: December 8, 2026.** This comparison uses the integrated Arty A7-100T build, earlier controlled Ibex benchmark runs, and selected public specifications and research papers. It is not an exhaustive survey or a worldwide novelty claim.
 
 ## What Sets the Project Apart
 
-QuantaCrypt's contribution is **an end-to-end, FPGA-tested integration**: a standard Ibex RISC-V core, hybrid firmware authentication, memory-mapped acceleration for ML-DSA-44 polynomial transforms, and an authenticated storage read before the hardware releases the verified payload for execution. The board demo shows three distinct outcomes with the same boot ROM: accept good firmware, reject a modified payload, and reject a signed but disallowed version. None of the underlying algorithms is new, and hybrid secure boot is not unique to QuantaCrypt.
+PoQu RISC-V's contribution is **an end-to-end, FPGA-tested integration**: a standard Ibex RISC-V core, hybrid firmware authentication, memory-mapped acceleration for ML-DSA-44 polynomial transforms, and an authenticated storage read before the hardware releases the verified payload for execution. The board demo shows three distinct outcomes with the same boot ROM: accept good firmware, reject a modified payload, and reject a signed but disallowed version. None of the underlying algorithms is new, and hybrid secure boot is not unique to PoQu RISC-V.
 
 | Design choice | What it gives us | What it does not prove |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ Evidence: [board captures and flash results](../fpga/evidence/README.md), [Vivad
 
 ## Comparison With Published Projects
 
-| Reference | What the published design does | QuantaCrypt's difference and the trade-off |
+| Reference | What the published design does | PoQu RISC-V's difference and the trade-off |
 | --- | --- | --- |
 | **OpenTitan Earl Grey** ([secure-boot specification][opentitan]) | Its ROM requires ECDSA P-256 on `ROM_EXT` and also requires ML-DSA-87 when enabled and applicable to the lifecycle state. OTBN accelerates ML-DSA-87 verification. The design documents OTP-managed creator keys and two `ROM_EXT` slots with fallback. | The closest overlap: classical plus post-quantum boot on RISC-V already exists. We use ML-DSA-44, a dedicated MMIO NTT peripheral, and a teaching demo that requires one authenticated record before handoff. We do not match OpenTitan's key lifecycle or recovery infrastructure. |
 | **CHIPS Alliance Caliptra 2.0** ([system specification][caliptra], [core hardware specification][caliptra-rtl]) | A silicon root-of-trust design for SoCs, with a VeeR EL2 RISC-V core, ECDSA P-384 hardware, Adams Bridge ML-DSA acceleration, and documented firmware authentication, measurements, and fuse-based version policy. | Our target is a single FPGA SoC that students can trace from flash to execution, not a silicon trust service. Caliptra documents device-level trust and resiliency features we have not implemented. Its area and timing are not comparable to our Arty resource numbers. |
@@ -68,7 +68,7 @@ For the next project review, prioritize the matched board benchmark and addition
 
 ## Suggested Presentation Wording
 
-> QuantaCrypt-RISC-V is an Arty A7-100T prototype that requires both ECDSA P-256 and ML-DSA-44 before running signed firmware. Its Ibex core offloads polynomial transforms to a BRAM-backed NTT peripheral without adding CPU instructions. On hardware, valid firmware booted, a modified payload was rejected, and a signed older version was rejected. In a separate same-design RTL benchmark, offload reduced forward NTT cycles by 33.19% and full ML-DSA-44 verification cycles by 6.27% versus software. The next steps are matched board timing, protected key provisioning, and recoverable updates with a persistent version counter.
+> PoQu RISC-V is an Arty A7-100T prototype that requires both ECDSA P-256 and ML-DSA-44 before running signed firmware. Its Ibex core offloads polynomial transforms to a BRAM-backed NTT peripheral without adding CPU instructions. On hardware, valid firmware booted, a modified payload was rejected, and a signed older version was rejected. In a separate same-design RTL benchmark, offload reduced forward NTT cycles by 33.19% and full ML-DSA-44 verification cycles by 6.27% versus software. The next steps are matched board timing, protected key provisioning, and recoverable updates with a persistent version counter.
 
 ## Primary Sources
 

@@ -26,7 +26,7 @@ make sim
 | Can I rerun every main regression? | `make test` |
 | Where do I find the matched ROM and flash slot? | `build/firmware/boot.mem` and `build/firmware/flash-slot.bin` |
 
-The Python environment must be active for `make sim`, `make test-baseline` and source export. Never pair a ROM built with new keys with an old signed slot. Do not publish `build/firmware/demo-keys/`. An independently signed rebuild will not be byte-identical to the original lab images.
+The Python environment must be active for `make sim`, `make test-baseline` and source export. The source build uses its own demo signing keys and storage fixture. Do not mix its ROM, payload or storage record with the archived board images; replay those as a matched set. Do not publish `build/firmware/demo-keys/`. An independently signed rebuild will not be byte-identical to the original lab images.
 
 ## 3 · Build or replay on the board
 

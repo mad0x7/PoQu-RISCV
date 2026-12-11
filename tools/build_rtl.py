@@ -54,8 +54,8 @@ def main():
     ibex = ROOT / 'hardware/ibex_setup/third_party/ibex'
     run([fusesoc, '--cores-root=' + str(ibex), '--cores-root=' + str(ROOT), 'run', '--target=' + target, '--build-root=' + str(out),
          '--setup', *(['--no-export'] if target == 'synth' else []),
-         'local:quantacrypt:secure_soc:1.0'], ROOT, log)
-    edam, = out.rglob('local_quantacrypt_secure_soc_1.0.eda.yml')
+         'local:poqu_riscv:secure_soc:1.0'], ROOT, log)
+    edam, = out.rglob('local_poqu_riscv_secure_soc_1.0.eda.yml')
     work = edam.parent
     if target == 'sim':
         shutil.copyfile(FW / 'boot.mem', work / 'boot.mem')

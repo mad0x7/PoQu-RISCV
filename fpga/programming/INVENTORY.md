@@ -24,11 +24,11 @@ Each `.mcs` includes the FPGA configuration at offset `0` and a signed data slot
 
 | Image inside archive | SHA-256 of `.mcs` | Firmware bytes |
 | --- | --- | ---: |
-| `01_Secure_Boot/01_Final_UART_Trace/quantacrypt_bad_digest_trace.mcs` | `335cf14942f74cd775cfef0f3a7b95f25da02dd2dfaa3b3b2940527d5e2af125` | 131172 |
-| `01_Secure_Boot/01_Final_UART_Trace/quantacrypt_flash_trace.mcs` | `b587747b3371e44d779c63f61d0adf1a37839d480fe1b2c87cb84c359a3da6eb` | 131172 |
-| `01_Secure_Boot/01_Final_UART_Trace/quantacrypt_rollback_trace.mcs` | `8a881deb2d3176fc154b96cccc63cd9fe7dbfb27d42ef33dc62fa3dd972ef82b` | 131172 |
-| `01_Secure_Boot/02_Earlier_UART/quantacrypt_bad_digest_uart.mcs` | `d0016bbc48c0da7c6af3a831a0501ab877b89bc150899c226ab8dc1fbe816dcd` | 131172 |
-| `01_Secure_Boot/02_Earlier_UART/quantacrypt_flash_uart.mcs` | `56042072b7d7e585e78d383fb6b337020cbd2000518bf2047717e3bd411fe1d8` | 131172 |
-| `01_Secure_Boot/02_Earlier_UART/quantacrypt_rollback_uart.mcs` | `720d4c254e0ac07c6f98e91884204e20b3f6a8fb3c740ccccbe9d2bd7b38cb4b` | 131172 |
-| `01_Secure_Boot/03_Pre_UART_Demo/quantacrypt_bad_digest.mcs` | `608fbc8c9f1f576a9aa5f86703712702d218d12070f7aa231a0971d179f99e55` | 131172 |
-| `01_Secure_Boot/03_Pre_UART_Demo/quantacrypt_flash.mcs` | `f7ee844e1208b9707ee7172d068fc318988f1b80d29d03fcb7761c928da84a51` | 131172 |
+| `01_Secure_Boot/01_Final_UART_Trace/poqu_riscv_bad_digest_trace.mcs` | `335cf14942f74cd775cfef0f3a7b95f25da02dd2dfaa3b3b2940527d5e2af125` | 131172 |
+| `01_Secure_Boot/01_Final_UART_Trace/poqu_riscv_flash_trace.mcs` | `b587747b3371e44d779c63f61d0adf1a37839d480fe1b2c87cb84c359a3da6eb` | 131172 |
+| `01_Secure_Boot/01_Final_UART_Trace/poqu_riscv_rollback_trace.mcs` | `8a881deb2d3176fc154b96cccc63cd9fe7dbfb27d42ef33dc62fa3dd972ef82b` | 131172 |
+| `01_Secure_Boot/02_Earlier_UART/poqu_riscv_bad_digest_uart.mcs` | `d0016bbc48c0da7c6af3a831a0501ab877b89bc150899c226ab8dc1fbe816dcd` | 131172 |
+| `01_Secure_Boot/02_Earlier_UART/poqu_riscv_flash_uart.mcs` | `56042072b7d7e585e78d383fb6b337020cbd2000518bf2047717e3bd411fe1d8` | 131172 |
+| `01_Secure_Boot/02_Earlier_UART/poqu_riscv_rollback_uart.mcs` | `720d4c254e0ac07c6f98e91884204e20b3f6a8fb3c740ccccbe9d2bd7b38cb4b` | 131172 |
+| `01_Secure_Boot/03_Pre_UART_Demo/poqu_riscv_bad_digest.mcs` | `608fbc8c9f1f576a9aa5f86703712702d218d12070f7aa231a0971d179f99e55` | 131172 |
+| `01_Secure_Boot/03_Pre_UART_Demo/poqu_riscv_flash.mcs` | `f7ee844e1208b9707ee7172d068fc318988f1b80d29d03fcb7761c928da84a51` | 131172 |

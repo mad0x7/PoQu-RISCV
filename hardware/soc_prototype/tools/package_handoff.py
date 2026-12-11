@@ -54,7 +54,7 @@ in the README. Fetch the pinned upstream dependency from the extracted root:
     python3 hardware/ibex_setup/tools/fetch_ibex.py
     python3 hardware/soc_prototype/tools/check_config.py
 
-The QuantaCrypt setup is included; its Ibex Git dependency is fetched separately.
+The PoQu RISC-V setup is included; its Ibex Git dependency is fetched separately.
 Private WSL tooling and Git metadata are omitted. Prepared images contain public
 fixed test seeds/randomness and are demonstration firmware.
 

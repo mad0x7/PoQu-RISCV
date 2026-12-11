@@ -5,4 +5,4 @@ set slot_file [file normalize $slot_file]
 if {![file isfile $bit_file] || ![file isfile $slot_file]} {error "Missing input file"}
 write_cfgmem -force -format mcs -size 16 -interface SPIx1 \
     -loadbit [list up 0x000000 $bit_file] -loaddata [list up 0x800000 $slot_file] \
-    -file quantacrypt_flash.mcs
+    -file poqu_riscv_flash.mcs

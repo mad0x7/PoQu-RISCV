@@ -1,4 +1,4 @@
-# Cryptographic algorithms in QuantaCrypt besides ML-DSA-44
+# Cryptographic algorithms in PoQu RISC-V besides ML-DSA-44
 
 Four C implementations run on Ibex. **SHA-256** checks whether the staged firmware matches its manifest. **ECDSA P-256** authenticates that manifest as the classical half of hybrid boot. **HMAC-SHA-256** checks the protected record and its metadata. **AES-128-CTR** recovers the record after it passes HMAC. The board’s NTT accelerator serves the separate ML-DSA-44 check. [December integration sources](../../fpga/lab-integration/docs/sources.md) · [Firmware and record formats](../architecture.md)
 
@@ -14,7 +14,7 @@ On the host, the image builder calculates the digest of the padded RISC-V applic
 
 ECDSA is a public-key signature algorithm. P-256 is the selected elliptic curve. The build machine signs with the private key, and the ROM contains the corresponding trusted public key. In verification, the implementation checks signature and key validity, then uses the public curve point, two signature scalars and the message digest to check the signature equation. [FIPS 186-5](https://doi.org/10.6028/NIST.FIPS.186-5) · [ECDSA walkthrough, §§3.1–3.5](../algorithm_reference.md)
 
-QuantaCrypt passes `SHA256(manifest)` to P-256 verification in the C loader. The ECDSA signature is **64 bytes** stored as 32 bytes of `r` followed by 32 bytes of `s`, each big-endian. The builder converts OpenSSL’s encoded output into that format. The ECDSA and ML-DSA checks both bind the same 56-byte manifest. The latter uses the manifest bytes directly through its pure ML-DSA-44 API. **Both** verdicts are required by profile `3`. A valid firmware digest can therefore still be rejected by either signature check. [Manifest format](../architecture.md#verified-firmware-format) · [Pinned P-256 backend](../../fpga/lab-integration/docs/sources.md)
+PoQu RISC-V passes `SHA256(manifest)` to P-256 verification in the C loader. The ECDSA signature is **64 bytes** stored as 32 bytes of `r` followed by 32 bytes of `s`, each big-endian. The builder converts OpenSSL’s encoded output into that format. The ECDSA and ML-DSA checks both bind the same 56-byte manifest. The latter uses the manifest bytes directly through its pure ML-DSA-44 API. **Both** verdicts are required by profile `3`. A valid firmware digest can therefore still be rejected by either signature check. [Manifest format](../architecture.md#verified-firmware-format) · [Pinned P-256 backend](../../fpga/lab-integration/docs/sources.md)
 
 ## HMAC-SHA-256 authenticates the stored record
 

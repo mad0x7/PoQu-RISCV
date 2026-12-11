@@ -1,4 +1,4 @@
-# QuantaCrypt RISC-V: classical cryptography and storage work report
+# PoQu RISC-V: classical cryptography and storage work report
 
 This is the dated component record, written before the team integration. See the [implemented boot path](../../../docs/architecture.md) and [final physical results](../../../fpga/evidence/README.md) for the subsequent work.
 

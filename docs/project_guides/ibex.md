@@ -1,4 +1,4 @@
-# How QuantaCrypt uses the Ibex RISC-V core
+# How PoQu RISC-V uses the Ibex RISC-V core
 
 Ibex is the processor that executes our C and assembly firmware inside the FPGA. RISC-V defines the instructions the compiler emits. Ibex implements those instructions in SystemVerilog. The surrounding system-on-chip (SoC) supplies the memory and peripherals required for the program to do anything observable. The project reused the open-source lowRISC core pinned at `af456e25575013668ab56725268126f6b0feca35` and supplied its own memory map, bus decode, board wrapper and firmware. [Pinned dependency](../../hardware/ibex_setup/dependencies.json) · [Secure integration provenance](../../fpga/lab-integration/docs/sources.md)
 

@@ -6,7 +6,7 @@ identify the image, compiler flags and RAM/clock map.
 
 | Check | Result/evidence |
 | --- | --- |
-| Pinned Ibex import | QuantaCrypt setup imported; pinned upstream dependency fetched |
+| Pinned Ibex import | PoQu RISC-V setup imported; pinned upstream dependency fetched |
 | Fixed configuration/ELF/image agreement | `tools/check_config.py` passes for all prepared images |
 | NTT mathematical suite | 12 reference tests, direct evaluation/interpolation, pinned C comparison |
 | Arithmetic RTL | 17,123 multiplier and 20,142 add/sub/reduction checks pass |

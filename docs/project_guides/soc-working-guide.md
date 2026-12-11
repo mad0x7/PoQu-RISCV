@@ -1,6 +1,6 @@
-# QuantaCrypt secure SoC from power-on to payload
+# PoQu RISC-V secure SoC from power-on to payload
 
-Start with the problem. The board can read a program from external flash, but being readable tells the processor nothing about its author or whether it was changed. QuantaCrypt starts with a small trusted program, checks the candidate before allowing it to run, and checks the encrypted data that the application will use. The valid application is a separate program that confirms it received the right data. [project goals and publication scope](../record-inventory.md) · [Implemented architecture](../architecture.md)
+Start with the problem. The board can read a program from external flash, but being readable tells the processor nothing about its author or whether it was changed. PoQu RISC-V starts with a small trusted program, checks the candidate before allowing it to run, and checks the encrypted data that the application will use. The valid application is a separate program that confirms it received the right data. [project goals and publication scope](../record-inventory.md) · [Implemented architecture](../architecture.md)
 
 [Project map](../project-map.md) · [FPGA board](fpga-board.md) · [Ibex](ibex.md) · [NTT architecture](ntt-architecture.md) · [Cryptographic algorithms](cryptographic-algorithms.md) · [Firmware](firmware.md)
 
