@@ -1,9 +1,9 @@
 # Findings from the complete supplied NTT report
 
-Reviewed `fpga_run1/NTT_ACCELERATOR_WORK_REPORT.md` in full, including its build,
+Reviewed `lab-bringup/NTT_ACCELERATOR_WORK_REPORT.md` in full, including its build,
 timing, physical-test, warning and future-work sections, alongside the exported
 `utilization_report2211(1).txt`. The Markdown report describes archived evidence on
-your friend's Linux machine; those `/home/shaunak08/...` artifacts are not present
+your friend's Linux machine; those `archived-workspace/...` artifacts are not present
 here. Its historical claims should be retained with the original logs/bitstream.
 
 | Finding | What it changes for this implementation |

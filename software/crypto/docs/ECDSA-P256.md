@@ -90,4 +90,4 @@ material.
 References: [NIST FIPS 186-5, §6](https://doi.org/10.6028/NIST.FIPS.186-5),
 [NIST SP 800-186](https://doi.org/10.6028/NIST.SP.800-186),
 [RFC 6979, Appendix A.2.5](https://datatracker.ietf.org/doc/html/rfc6979#appendix-A.2.5),
-[vendored backend provenance](../vendor/p256-m/UPSTREAM.md).
+[vendored backend provenance](../../../fpga/lab-integration/docs/sources.md).

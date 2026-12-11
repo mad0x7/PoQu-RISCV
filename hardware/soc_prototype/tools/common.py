@@ -5,9 +5,9 @@ import hashlib
 import os
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKSPACE = ROOT.parent
-MLDSA = WORKSPACE / 'mldsa44_ibex/mldsa44_ibex'
-NTT = WORKSPACE / 'ntt_accelerator'
+WORKSPACE = ROOT.parents[1]
+MLDSA = WORKSPACE / 'software/mldsa44_ibex'
+NTT = ROOT.parent / 'ntt_accelerator'
 CORE = ['src/mldsa44.c', 'src/sign_core.c', 'vendor/dilithium/fips202.c',
         'vendor/dilithium/packing.c', 'vendor/dilithium/poly.c',
         'vendor/dilithium/polyvec.c', 'vendor/dilithium/reduce.c',
@@ -28,7 +28,7 @@ def run(command, **kwargs):
 def source_hashes():
     paths = list(ROOT.glob('sw/*')) + list(ROOT.glob('rtl/*')) + list(ROOT.glob('tools/*.py'))
     paths += CORE + RTL + [ROOT/'config.json', ROOT/'prototype.core']
-    paths += [WORKSPACE/'ibex_setup/rtl/uart_tx.sv', ROOT/'sim/sim_main.cpp']
+    paths += [WORKSPACE/'hardware/ibex_setup/rtl/uart_tx.sv', ROOT/'sim/sim_main.cpp']
     paths += [p for folder in ['include','src','vendor/dilithium']
               for p in (MLDSA/folder).rglob('*') if p.suffix in ['.c','.h']]
     paths += [NTT/'sw/ntt_accelerator.h']

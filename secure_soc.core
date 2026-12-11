@@ -1,0 +1,47 @@
+CAPI=2:
+name: local:quantacrypt:secure_soc:1.0
+description: QuantaCrypt hybrid secure-boot SoC
+filesets:
+  rtl:
+    depend: [lowrisc:ibex:ibex_top]
+    file_type: systemVerilogSource
+    files:
+      - hardware/ntt_accelerator/rtl/ntt_pkg.sv
+      - hardware/ntt_accelerator/rtl/ntt_modmul.sv
+      - hardware/ntt_accelerator/rtl/ntt_twiddle_rom.sv
+      - hardware/ntt_accelerator/optimized/rtl/ntt_accelerator.sv
+      - hardware/ntt_accelerator/rtl/ntt_mmio.sv
+      - hardware/ibex_setup/rtl/uart_tx.sv
+      - hardware/soc_prototype/rtl/ibex_ntt_bridge.sv
+      - hardware/soc_prototype/rtl/boot_guard.sv
+      - hardware/soc_prototype/rtl/spi_flash_read.sv
+      - hardware/soc_prototype/rtl/ibex_ntt_soc.sv
+  sim_top:
+    files: [simulation/secure_sim_top.sv]
+    file_type: systemVerilogSource
+  sim_main:
+    files: [simulation/sim_main.cpp]
+    file_type: cppSource
+  fpga:
+    files: [hardware/soc_prototype/rtl/arty_clock_reset.sv, fpga/vivado/secure_arty_top.sv]
+    file_type: systemVerilogSource
+  constraints:
+    files: [hardware/soc_prototype/constraints/arty_a7_100.xdc, fpga/vivado/flash.xdc]
+    file_type: xdc
+targets:
+  sim:
+    default_tool: verilator
+    filesets: [rtl, sim_top, sim_main]
+    toplevel: secure_sim_top
+    tools:
+      verilator:
+        mode: cc
+        verilator_options: ["-Wno-fatal", "--unroll-count", "72", "--trace-fst"]
+        make_options: ["-j4"]
+  synth:
+    default_tool: vivado
+    filesets: [rtl, fpga, constraints]
+    toplevel: secure_arty_top
+    tools:
+      vivado:
+        part: xc7a100tcsg324-1

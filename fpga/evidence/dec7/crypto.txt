@@ -1,0 +1,8 @@
+Historical run • 7 December 2026 • selected output lines
+
+test_aes128_ctr (__main__.CryptoTests.test_aes128_ctr) ... ok
+test_ecdsa_p256 (__main__.CryptoTests.test_ecdsa_p256) ... ok
+test_hmac_sha256 (__main__.CryptoTests.test_hmac_sha256) ... ok
+test_sha256 (__main__.CryptoTests.test_sha256) ... ok
+Ran 4 tests in 0.074s
+OK

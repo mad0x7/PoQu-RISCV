@@ -1,0 +1,35 @@
+--- a/hardware/ntt_accelerator/rtl/ntt_pkg.sv	
++++ b/hardware/ntt_accelerator/rtl/ntt_pkg.sv	
+@@ -14,11 +14,13 @@
+   endfunction
+ 
+   function automatic logic [22:0] sub_mod(input logic [22:0] a, b);
+-    logic [23:0] difference, corrected;
++    logic [23:0] difference;
++    logic [22:0] corrected;
+     begin
+       difference = {1'b0, a} - {1'b0, b};
+-      corrected = difference + {1'b0, Q};
+-      sub_mod = difference[23] ? corrected[22:0] : difference[22:0];
++      // The wrapped low bits plus Q yield Q+a-b for a<b, in 0..Q-1.
++      corrected = difference[22:0] + Q;
++      sub_mod = difference[23] ? corrected : difference[22:0];
+     end
+   endfunction
+ 
+--- a/hardware/ntt_accelerator/rtl/ntt_accelerator.sv	
++++ b/hardware/ntt_accelerator/rtl/ntt_accelerator.sv	
+@@ -37,9 +37,11 @@
+   logic [22:0] a0_q, b0_q, a1_q, b1_q;
+   logic [22:0] zeta, factor, mul_a0, mul_a1, mul_r0, mul_r1;
+   logic mul_valid0, mul_valid1, mul_issue, mul_clear;
+-  logic [8:0] second_index, next_block;
++  logic [7:0] second_index;
++  logic [8:0] next_block;
+ 
+-  assign second_index = j_q + len_q;
++  // Butterfly addresses stay in 0..255; only eight address bits are used.
++  assign second_index = 8'(j_q + len_q);
+   assign next_block = start_q + (len_q << 1);
+   assign in_ready_o = rst_ni && !zeroize_i && state_q == S_INPUT;
+   assign start_ready_o = rst_ni && !zeroize_i && state_q == S_READY;

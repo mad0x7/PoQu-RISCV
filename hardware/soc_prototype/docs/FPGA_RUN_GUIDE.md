@@ -38,7 +38,7 @@ the timing boundaries and expected PASS output.
 
 Copy the working Ibex and NTT projects, firmware and bitstreams from the lab
 machine. Export routed utilization/timing/DRC/methodology and physical-test JSON.
-The report's `/home/shaunak08/...` paths refer to that machine and are not local
+The report's `archived-workspace/...` paths refer to that machine and are not local
 files here. Label the 92.50% synthesized and 92.22% placed measurements separately.
 Do not substitute the new RTL into that saved project without making a separate copy.
 
@@ -47,8 +47,8 @@ Do not substitute the new RTL into that saved project without making a separate 
 The new standalone script selects the BRAM core and the existing UART board wrapper:
 
 ```sh
-python3 ntt_accelerator/optimized/tools/run_tests.py
-python3 ntt_accelerator/optimized/tools/run_fpga_tests.py
+python3 hardware/ntt_accelerator/optimized/tools/run_tests.py
+python3 hardware/ntt_accelerator/optimized/tools/run_fpga_tests.py
 vivado -mode batch -source ntt_accelerator/optimized/fpga/build.tcl -tclargs full
 ```
 
@@ -68,11 +68,11 @@ Program the printed `ntt_fpga_top.bit` in Vivado Hardware Manager. Close any oth
 serial program. The original binary host is for this **standalone** bitstream:
 
 ```sh
-python3 ntt_accelerator/fpga/host/ntt_fpga.py --list-ports
-python3 ntt_accelerator/fpga/host/ntt_fpga.py --port /dev/ttyUSB1 --report bram_link.json
-python3 ntt_accelerator/fpga/host/ntt_fpga.py --port /dev/ttyUSB1 --self-test --report bram_selftest.json
-python3 ntt_accelerator/fpga/host/ntt_fpga.py --port /dev/ttyUSB1 --input ntt_accelerator/fpga/examples/ramp.json --output bram_ramp_ntt.json --report bram_ramp_forward.json
-python3 ntt_accelerator/fpga/host/ntt_fpga.py --port /dev/ttyUSB1 --input bram_ramp_ntt.json --inverse --output bram_ramp_recovered.json --report bram_ramp_inverse.json
+python3 hardware/ntt_accelerator/fpga/host/ntt_fpga.py --list-ports
+python3 hardware/ntt_accelerator/fpga/host/ntt_fpga.py --port /dev/ttyUSB1 --report bram_link.json
+python3 hardware/ntt_accelerator/fpga/host/ntt_fpga.py --port /dev/ttyUSB1 --self-test --report bram_selftest.json
+python3 hardware/ntt_accelerator/fpga/host/ntt_fpga.py --port /dev/ttyUSB1 --input ntt_accelerator/fpga/examples/ramp.json --output bram_ramp_ntt.json --report bram_ramp_forward.json
+python3 hardware/ntt_accelerator/fpga/host/ntt_fpga.py --port /dev/ttyUSB1 --input bram_ramp_ntt.json --inverse --output bram_ramp_recovered.json --report bram_ramp_inverse.json
 ```
 
 Substitute your actual COM port or Linux device. Require NTT1/input-ready, all
@@ -82,8 +82,8 @@ UART tests and their host seconds remain communication time.
 ## 3. Software baseline on the integrated platform (T3)
 
 ```sh
-python3 soc_prototype/tools/build_firmware.py baseline
-python3 soc_prototype/tools/build_soc.py synth baseline
+python3 hardware/soc_prototype/tools/build_firmware.py baseline
+python3 hardware/soc_prototype/tools/build_soc.py synth baseline
 ```
 
 `build/baseline/fpga_reports` contains the integrated routed reports/bitstream.
@@ -98,7 +98,7 @@ Program `prototype_arty_top.bit`. The integrated board outputs printable UART
 at 115200 8N1; it has no NTT binary PING service. Capture while pressing reset:
 
 ```sh
-python3 soc_prototype/tools/capture_uart.py --port /dev/ttyUSB1 --output baseline_uart.log --build-report soc_prototype/build/baseline/build_report.json --bitstream soc_prototype/build/baseline/fpga_reports/prototype_arty_top.bit --timeout 300
+python3 hardware/soc_prototype/tools/capture_uart.py --port /dev/ttyUSB1 --output baseline_uart.log --build-report hardware/soc_prototype/build/baseline/build_report.json --bitstream soc_prototype/build/baseline/fpga_reports/prototype_arty_top.bit --timeout 300
 ```
 
 Require mode zero, reference-byte keygen/sign checks, successful verification,
@@ -110,9 +110,9 @@ are part of this test. Save stack usage and keygen/sign/verify cycle lines.
 ## 4. CPU-controlled transform prototype P1 (T4/T5)
 
 ```sh
-python3 soc_prototype/tools/test_bridge.py
-python3 soc_prototype/tools/build_firmware.py ntt
-python3 soc_prototype/tools/build_soc.py synth ntt
+python3 hardware/soc_prototype/tools/test_bridge.py
+python3 hardware/soc_prototype/tools/build_firmware.py ntt
+python3 hardware/soc_prototype/tools/build_soc.py synth ntt
 ```
 
 Program that bitstream and capture with the matching `build/ntt/build_report.json`.
@@ -137,10 +137,10 @@ For separate images, build `forward` then `both` and repeat the baseline procedu
 The most useful matched comparison uses one firmware image and bitstream:
 
 ```sh
-python3 soc_prototype/tools/build_firmware.py compare
-python3 soc_prototype/tools/build_soc.py synth compare
-python3 soc_prototype/tools/capture_uart.py --port /dev/ttyUSB1 --output compare_uart.log --build-report soc_prototype/build/compare/build_report.json --bitstream soc_prototype/build/compare/fpga_reports/prototype_arty_top.bit --timeout 300
-python3 soc_prototype/tools/analyze_benchmark.py compare_uart.log --scope physical_fpga --build-report soc_prototype/build/compare/build_report.json --output compare_benchmark.json
+python3 hardware/soc_prototype/tools/build_firmware.py compare
+python3 hardware/soc_prototype/tools/build_soc.py synth compare
+python3 hardware/soc_prototype/tools/capture_uart.py --port /dev/ttyUSB1 --output compare_uart.log --build-report hardware/soc_prototype/build/compare/build_report.json --bitstream soc_prototype/build/compare/fpga_reports/prototype_arty_top.bit --timeout 300
+python3 hardware/soc_prototype/tools/analyze_benchmark.py compare_uart.log --scope physical_fpga --build-report hardware/soc_prototype/build/compare/build_report.json --output compare_benchmark.json
 ```
 
 Require modes 0/1/2 all pass exact reference bytes and verification/rejection
@@ -166,9 +166,9 @@ outside this API. FPGA validation should eventually check the supported cases
 too; the fixed demo is not a substitute for that corpus.
 
 ```sh
-python3 soc_prototype/tools/list_acvp.py > acvp_cases.csv
-python3 soc_prototype/tools/build_firmware.py kat --kat-kind keyGen --tc-id 1 --mode 2
-python3 soc_prototype/tools/build_soc.py synth kat-keyGen-1-mode2
+python3 hardware/soc_prototype/tools/list_acvp.py > acvp_cases.csv
+python3 hardware/soc_prototype/tools/build_firmware.py kat --kat-kind keyGen --tc-id 1 --mode 2
+python3 hardware/soc_prototype/tools/build_soc.py synth kat-keyGen-1-mode2
 ```
 
 Use tcIds from `acvp_cases.csv`; repeat for supported `sigGen` and `sigVer`, in
@@ -233,7 +233,7 @@ and board identity in one evidence directory. Preserve the actual bitstream and
 matching ELF/bin/MEM/map/stack reports. Then:
 
 ```sh
-python3 soc_prototype/tools/package_prototype.py --firmware compare --bitstream soc_prototype/build/compare/fpga_reports/prototype_arty_top.bit --reports your_evidence_directory --milestone P3
+python3 hardware/soc_prototype/tools/package_prototype.py --firmware compare --bitstream hardware/soc_prototype/build/compare/fpga_reports/prototype_arty_top.bit --reports your_evidence_directory --milestone P3
 ```
 
 Add `--performance-met` only when your measured primary target improves.

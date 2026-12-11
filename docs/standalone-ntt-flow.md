@@ -18,13 +18,13 @@ The core performs a 256-point Number Theoretic Transform (NTT) or inverse NTT us
 
 ## Verification and scope
 
-The board record reports **eight successful transforms** on the original standalone build. Original RTL regression measured **6,144 forward clocks** and **7,680 inverse clocks** from accepted START to the first valid output. UART transfers, host polling and the post-output scrub add time beyond that interval. [FPGA work record](../fpga_run1/NTT_ACCELERATOR_WORK_REPORT.md) · [RTL verification](../ntt_accelerator/docs/VERIFICATION.md)
+The board record reports **eight successful transforms** on the original standalone build. Original RTL regression measured **6,144 forward clocks** and **7,680 inverse clocks** from accepted START to the first valid output. UART transfers, host polling and the post-output scrub add time beyond that interval. [FPGA work record](../fpga/lab-bringup/NTT_ACCELERATOR_WORK_REPORT.md) · [RTL verification](../hardware/ntt_accelerator/docs/VERIFICATION.md)
 
-Separate share memories and arithmetic lanes are an RTL design property. The UART and MMIO front end carries both shares over shared interfaces. Physical resistance to side-channel leakage remains unverified. [Security scope](../ntt_accelerator/docs/SECURITY.md)
+Separate share memories and arithmetic lanes are an RTL design property. The UART and MMIO front end carries both shares over shared interfaces. Physical resistance to side-channel leakage remains unverified. [Security scope](../hardware/ntt_accelerator/docs/SECURITY.md)
 
-The later Ibex prototype uses the BRAM-compatible variant. It keeps the two-lane design and adds synchronous memory reads and output buffering. [BRAM variant](../ntt_accelerator/optimized/README.md)
+The later Ibex prototype uses the BRAM-compatible variant. It keeps the two-lane design and adds synchronous memory reads and output buffering. [BRAM variant](../hardware/ntt_accelerator/optimized/README.md)
 
 ## Design references
 
-- [Streaming core RTL](../ntt_accelerator/rtl/ntt_accelerator.sv) · [Modular multiplier RTL](../ntt_accelerator/rtl/ntt_modmul.sv) · [FPGA top RTL](../ntt_accelerator/fpga/rtl/ntt_fpga_top.sv)
-- [MMIO register map](../ntt_accelerator/docs/MMIO.md) · [NTT1 UART protocol](../ntt_accelerator/docs/FPGA_UART_PROTOCOL.md)
+- [Streaming core RTL](../hardware/ntt_accelerator/rtl/ntt_accelerator.sv) · [Modular multiplier RTL](../hardware/ntt_accelerator/rtl/ntt_modmul.sv) · [FPGA top RTL](../hardware/ntt_accelerator/fpga/rtl/ntt_fpga_top.sv)
+- [MMIO register map](../hardware/ntt_accelerator/docs/MMIO.md) · [NTT1 UART protocol](../hardware/ntt_accelerator/docs/FPGA_UART_PROTOCOL.md)

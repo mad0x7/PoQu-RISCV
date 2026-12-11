@@ -18,8 +18,7 @@ Ibex came from the requested QuantaCrypt repository, revision
 `ibex_setup`; the integrated design is separate here.
 
 The prototype implements pure **ML-DSA-44** keygen/sign/verify. Pointwise products
-and SHAKE remain software. Secure boot, AES storage, and ECDSA from the broader
-project report require separate implementation work.
+and SHAKE remain software. The [final secure SoC](../../docs/architecture.md) builds on this prototype; the benchmark itself does not exercise secure boot or protected storage.
 
 ## Commands
 
@@ -27,14 +26,14 @@ Run from the workspace root. On a Linux/WSL machine with RISC-V GCC, native GCC,
 C++/Make, Icarus, Verilator (5.032 or newer), and Python:
 
 ```sh
-python3 -m pip install -r soc_prototype/requirements.txt
-python3 ibex_setup/tools/fetch_ibex.py
-python3 ntt_accelerator/optimized/tools/run_tests.py
-python3 soc_prototype/tools/test_host.py
-python3 soc_prototype/tools/test_bridge.py
-python3 soc_prototype/tools/build_firmware.py ntt
-python3 soc_prototype/tools/build_firmware.py compare
-python3 soc_prototype/tools/build_soc.py sim compare
+python3 -m pip install -r hardware/soc_prototype/requirements.txt
+python3 hardware/ibex_setup/tools/fetch_ibex.py
+python3 hardware/ntt_accelerator/optimized/tools/run_tests.py
+python3 hardware/soc_prototype/tools/test_host.py
+python3 hardware/soc_prototype/tools/test_bridge.py
+python3 hardware/soc_prototype/tools/build_firmware.py ntt
+python3 hardware/soc_prototype/tools/build_firmware.py compare
+python3 hardware/soc_prototype/tools/build_soc.py sim compare
 ```
 
 Once a full model passes, `tools/run_sim_image.py <firmware> --model-from ntt`
@@ -44,29 +43,7 @@ pinned Ibex checkout remain unchanged. It checks identity before reuse.
 Separate firmware builds are `baseline`, `forward`, and `both`. `compare` runs
 all three paths with identical compiler settings and fixed inputs in one image.
 Every mode checks key/signature bytes against native software fixtures.
-The prepared final comparison image is `build/compare-final`; stored `build/compare`
-is earlier driver evidence. To build the final source in a separate named directory,
-use `build_firmware.py compare --label compare-final`. A fresh ordinary `compare`
-build also uses the final source.
-The `ntt` image checks 24 independent forward/inverse vector cases, individual
-nonzero shares, and cancellation/recovery through the actual CPU bus.
-
-The build tool creates a complete 256 KiB word image, ELF, binary, link map,
-stack-usage files, and source/artifact hashes under `soc_prototype/build/<name>`.
-CPU reset restores initialized data, clears BSS, and paints the stack. Full-system
-simulation runs the same retained-RAM model through two boots.
-
-Use Vivado on the FPGA machine for implementation:
-
-```sh
-python3 soc_prototype/tools/build_soc.py synth ntt
-```
-
-This resolves Ibex with FuseSoC, exports ordered sources, and invokes the supplied
-non-project Tcl flow with the Medium directive, resource reports and timing checks.
-It is prepared for board testing; consult the verification document for whether
-Vivado has actually been run on this machine. Output reports/bitstream are in
-`build/ntt/fpga_reports`. FPGA source changes require a fresh implementation.
+The [preserved benchmark](../../fpga/evidence/benchmark/benchmark.json) identifies the original comparison. Use `build_firmware.py compare --label compare-final` to rebuild the image locally.
 
 The temporary simulator directory avoids Verilator's explicit prohibition on
 spaces in build paths; output is copied back into the workspace. `.work/tools`

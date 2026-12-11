@@ -3,6 +3,7 @@ module arty_top #(
 ) (
   input  logic       CLK100MHZ,
   input  logic       ck_rst,
+  input  logic [2:0] sw,
   output logic [3:0] led,
   output logic       uart_tx
 );
@@ -35,6 +36,7 @@ module arty_top #(
   ibex_minimal_soc #(.MEM_FILE(MEM_FILE)) u_soc (
     .clk_i (clk),
     .rst_ni (rst_sync[2]),
+    .switches_i (sw),
     .led_o (led),
     .uart_tx_o (uart_tx)
   );

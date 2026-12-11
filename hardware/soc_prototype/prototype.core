@@ -16,7 +16,7 @@ filesets:
       - rtl/ibex_ntt_soc.sv
     file_type: systemVerilogSource
   fpga:
-    files: [rtl/prototype_arty_top.sv]
+    files: [rtl/arty_clock_reset.sv, rtl/prototype_arty_top.sv]
     file_type: systemVerilogSource
   constraints:
     files: [constraints/arty_a7_100.xdc]

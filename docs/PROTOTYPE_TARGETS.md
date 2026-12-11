@@ -1,12 +1,14 @@
 # Targets for the working Ibex + NTT prototype
 
+**Historical milestone.** This records the lab state at the time. For the current paths and final results, use the [reproduction guide](../docs/reproduce.md) and [board evidence](../fpga/evidence/README.md).
+
 Created on 22 November 2026. Use this as the project's working checklist.
 
-Local implementation package: [soc_prototype](soc_prototype/README.md).
-The separate [BRAM NTT variant](ntt_accelerator/optimized/README.md), integrated
+Local implementation package: [soc_prototype](../hardware/soc_prototype/README.md).
+The separate [BRAM NTT variant](../hardware/ntt_accelerator/optimized/README.md), integrated
 RTL, board firmware modes, reference cases and build/benchmark tools are prepared.
-Use [local verification](soc_prototype/docs/VERIFICATION.md) for completed checks
-and [the FPGA run guide](soc_prototype/docs/FPGA_RUN_GUIDE.md) for the lab work,
+Use [local verification](../hardware/soc_prototype/docs/VERIFICATION.md) for completed checks
+and [the FPGA run guide](../hardware/soc_prototype/docs/FPGA_RUN_GUIDE.md) for the lab work,
 including T9/T10. Physical pass criteria below remain the checklist authority.
 
 Cross off a target only when its pass criteria have been demonstrated. Record the source/build identity and the relevant log/report beside the checkbox. A screenshot of synthesis or a successful build alone cannot establish firmware or numerical correctness.
@@ -17,7 +19,7 @@ Cross off a target only when its pass criteria have been demonstrated. Record th
 - [x] A small custom C program executes on Ibex: greeting and `12 + 30 = 42`.
 - [x] Standalone NTT executes correctly on FPGA: six self-test PASS lines, plus custom ramp forward/inverse checks.
 
-Evidence: screenshots in [fpga_run1](fpga_run1/). These results do not yet establish integrated ML-DSA execution or speedup.
+Evidence: [first lab run](../fpga/lab-bringup/README.md). These early results alone do not establish integrated ML-DSA execution or speedup.
 
 ## What counts as a prototype?
 
@@ -40,7 +42,7 @@ The initial scope is pure ML-DSA-44 key generation, signing, and verification. A
 
 **Pass:** Both standalone demonstrations can be repeated from the saved projects. Record FPGA part, Vivado version, clocks, optimization settings, source identity, and bitstream hash. Earlier screenshots include different Ibex target sizes, so identify the successful 100T project explicitly.
 
-The local `fpga_run1` folder contains screenshots and notes, not the complete working Vivado projects or the referenced host JSON files. Preserve those from the machine used for the builds.
+The [first lab run](../fpga/lab-bringup/README.md) preserves the screenshots and notes. The [host JSON reports](../fpga/evidence/ntt) and [matched programming files](../fpga/programming/README.md) are now available separately.
 
 Evidence / date: ______________________________
 
@@ -53,8 +55,8 @@ Evidence / date: ______________________________
 
 **Pass:** The hardware decoder, firmware register definitions, memory depth, linker regions, reset entry, and clock configuration agree. There are no address overlaps. A dual-clock implementation requires a transaction CDC bridge and separate verification before use.
 
-Completed locally, 22 November 2026: [configuration](soc_prototype/config.json),
-[implementation contracts](soc_prototype/docs/IMPLEMENTATION.md), and
+Completed locally, 22 November 2026: [configuration](../hardware/soc_prototype/config.json),
+[implementation contracts](../hardware/soc_prototype/docs/IMPLEMENTATION.md), and
 `soc_prototype/tools/check_config.py` agree for all prepared firmware images.
 
 Evidence / date: ______________________________
@@ -86,7 +88,7 @@ Evidence / date: ______________________________
 
 The unchanged stored ML-DSA image exceeds the board's current 64 KiB layout and targets Simple System addresses. More RAM and platform porting are coordinated requirements; changing the linker alone does not allocate hardware RAM.
 
-Read: [demo guide](mldsa44_ibex/mldsa44_ibex/docs/DEMO_GUIDE.md), [validation](mldsa44_ibex/mldsa44_ibex/docs/VALIDATION.md).
+Read: [demo guide](../software/mldsa44_ibex/docs/DEMO_GUIDE.md), [validation](../software/mldsa44_ibex/docs/VALIDATION.md).
 
 Evidence / date: ______________________________
 
@@ -100,13 +102,13 @@ Evidence / date: ______________________________
 
 **Pass:** The adapter and firmware run a complete checked transform in simulation. Request/response counts and coefficient order are correct; delayed bus traffic produces no duplicates or losses. Peripheral errors reach the intended CPU exception/error path.
 
-Completed locally, 22 November 2026: [verification](soc_prototype/docs/VERIFICATION.md),
+Completed locally, 22 November 2026: [verification](../hardware/soc_prototype/docs/VERIFICATION.md),
 10,551 checked bridge responses, complete actual Ibex NTT tests on two boots,
 and dedicated CPU load/store access-error probes (mcause 5/7).
 
 The current NTT MMIO has STATUS but no identity register. The standalone UART PING identity belongs to its UART wrapper; do not assume it is exposed through direct NTT MMIO.
 
-Read: [MMIO contract](ntt_accelerator/docs/MMIO.md), [polling driver](ntt_accelerator/sw/ntt_accelerator.h).
+Read: [MMIO contract](../hardware/ntt_accelerator/docs/MMIO.md), [polling driver](../hardware/ntt_accelerator/sw/ntt_accelerator.h).
 
 Evidence / date: ______________________________
 
@@ -171,7 +173,7 @@ Evidence / date: ______________________________
 
 **Pass:** Normal/invalid-input behavior and recovery are checked, and fault experiments have documented stimuli and outcomes. An undetected fault is a finding, not a passing protection test. Exploratory timing/toggle measurements do not establish physical side-channel resistance or a protected complete signer.
 
-Read: [security scope](ntt_accelerator/docs/SECURITY.md).
+Read: [security scope](../hardware/ntt_accelerator/docs/SECURITY.md).
 
 Evidence / date: ______________________________
 
@@ -193,5 +195,5 @@ Start with **T0 and T1**. Memory/resource work in **T2**, software porting in **
 The next lab session's concrete target is to preserve the working projects, run
 the separate BRAM NTT synthesis/test, then build/program the integrated baseline
 and CPU NTT images. Configuration and adapter preparation are complete locally.
-Follow [the FPGA run guide](soc_prototype/docs/FPGA_RUN_GUIDE.md); keep physical
+Follow [the FPGA run guide](../hardware/soc_prototype/docs/FPGA_RUN_GUIDE.md); keep physical
 milestones open until the saved board evidence satisfies their pass criteria.

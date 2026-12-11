@@ -38,7 +38,7 @@ shown in debug output. Do not log field keys or derived pad/chaining state.
   hashes and `hmac.compare_digest` for checking the full tag. The separate
   oracle tests cross-check with `hmac.digest`. Run
   `python3 algo_work/python/hmac_sha256.py` to see the known tag and tamper check.
-- [C](../src/hmac_sha256.c) seeds two streaming SHA-256 contexts with the pads.
+- [C](../c_code/hmac_sha256.c) seeds two streaming SHA-256 contexts with the pads.
   `qc_hmac_sha256_update()` feeds only the inner context. `final()` feeds the
   32-byte inner result into the outer context and returns the full tag. The
   context is consumed and its working state cleared. The one-shot `verify()`

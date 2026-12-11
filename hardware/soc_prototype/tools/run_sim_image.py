@@ -11,13 +11,13 @@ def main():
     a=p.parse_args();directory=ROOT/'build'/a.firmware;model=ROOT/'build'/a.model_from
     proof=json.loads((model/'sim_report.json').read_text())
     if proof['status']!='PASS':raise RuntimeError('Source model must have a complete PASS')
-    hardware=RTL+[ROOT/'rtl/ibex_ntt_soc.sv',WORKSPACE/'ibex_setup/rtl/uart_tx.sv',ROOT/'sim/sim_main.cpp']
+    hardware=RTL+[ROOT/'rtl/ibex_ntt_soc.sv',WORKSPACE/'hardware/ibex_setup/rtl/uart_tx.sv',ROOT/'sim/sim_main.cpp']
     for source in hardware:
         key=source.relative_to(WORKSPACE).as_posix()
         if hashlib.sha256(source.read_bytes()).hexdigest()!=proof['source_sha256'].get(key):
             raise RuntimeError('Model RTL/harness changed; rebuild full model: '+key)
-    ibex=WORKSPACE/'ibex_setup/third_party/ibex'
-    expected=json.loads((WORKSPACE/'ibex_setup/dependencies.json').read_text())['ibex']['revision']
+    ibex=WORKSPACE/'hardware/ibex_setup/third_party/ibex'
+    expected=json.loads((WORKSPACE/'hardware/ibex_setup/dependencies.json').read_text())['ibex']['revision']
     actual=subprocess.check_output(['git','-C',str(ibex),'rev-parse','HEAD'],text=True).strip()
     if actual!=expected:raise RuntimeError('Pinned Ibex revision changed')
     verify_ibex_content(ibex)

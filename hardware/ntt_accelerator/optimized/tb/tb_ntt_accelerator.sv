@@ -6,6 +6,8 @@ module tb_ntt_accelerator;
   localparam integer Q = 8380417;
   localparam integer N = 256;
   localparam integer CASES = `NTT_VECTOR_COUNT;
+  localparam integer FORWARD_CYCLES = 8195;
+  localparam integer INVERSE_CYCLES = 10243;
   logic clk_i = 0;
   always #5 clk_i = ~clk_i;
   logic rst_ni = 0, zeroize_i = 0, start_i = 0, inverse_i = 0;
@@ -141,6 +143,8 @@ module tb_ntt_accelerator;
       if (dut.ra0 !== 0 || dut.ra1 !== 0 || dut.rb0 !== 0 || dut.rb1 !== 0 ||
           dut.output0_q !== 0 || dut.output1_q !== 0)
         $fatal(1, "Memory/output registers not wiped after scrub");
+      if (dut.port_a_q !== '0 || dut.port_b_q !== '0)
+        $fatal(1, "BRAM commands not wiped after scrub");
       assert_transients_wiped();
     end
   endtask
@@ -218,7 +222,7 @@ module tb_ntt_accelerator;
     reg [63:0] current_trace;
     begin
       cycles = 0;
-      expected_cycles = inverse_mode ? 8962 : 7170;
+      expected_cycles = inverse_mode ? INVERSE_CYCLES : FORWARD_CYCLES;
       while (done_o !== 1'b1) begin
         @(negedge clk_i);
         // Deliberately offer ignored traffic and change the live mode pin.
@@ -321,7 +325,7 @@ module tb_ntt_accelerator;
       if (done_count != previous_count + 1) $fatal(1, "Incorrect done pulse count");
       operation_count = operation_count + 1;
       $display("PASS core case=%0d mode=%0d masked=%0d cycles=%0d",
-               test_id, inverse_mode, masked, inverse_mode ? 8962 : 7170);
+               test_id, inverse_mode, masked, inverse_mode ? INVERSE_CYCLES : FORWARD_CYCLES);
     end
   endtask
 
@@ -341,6 +345,38 @@ module tb_ntt_accelerator;
       zeroize_i = 0;
       wait_input_ready();
       assert_wiped();
+    end
+  endtask
+
+  task automatic reset_during_writeback;
+    integer cycles;
+    reg [9:0] before_reset_a, before_reset_b;
+    begin
+      @(negedge clk_i); start_i = 0;
+      cycles = 0;
+      while ({dut.port_a_q.en, dut.port_a_q.we, dut.port_b_q.en, dut.port_b_q.we} !== 4'b1111) begin
+        @(negedge clk_i);
+        cycles = cycles + 1;
+        if (cycles > 32) $fatal(1, "No dual-port writeback to interrupt");
+      end
+      before_reset_a = {dut.port_a_q.en, dut.port_a_q.we, dut.port_a_q.addr};
+      before_reset_b = {dut.port_b_q.en, dut.port_b_q.we, dut.port_b_q.addr};
+      #1; rst_ni = 0;
+      #1;
+      if ({dut.port_a_q.en, dut.port_a_q.we, dut.port_a_q.addr} !== before_reset_a ||
+          {dut.port_b_q.en, dut.port_b_q.we, dut.port_b_q.addr} !== before_reset_b)
+        $fatal(1, "BRAM control changed asynchronously on reset assertion");
+      if (in_ready_o || start_ready_o || out_valid_o || done_o ||
+          out_share0_o !== '0 || out_share1_o !== '0)
+        $fatal(1, "Reset did not hide accelerator state");
+      repeat (2) begin
+        @(posedge clk_i); #1;
+        if (dut.port_a_q !== '0 || dut.port_b_q !== '0)
+          $fatal(1, "New BRAM command issued during reset");
+      end
+      @(negedge clk_i); rst_ni = 1;
+      wait_input_ready(); assert_wiped();
+      $display("PASS reset during dual-port NTT writeback: stable BRAM controls and complete scrub");
     end
   endtask
 
@@ -493,15 +529,7 @@ module tb_ntt_accelerator;
     do_zeroize();
     prepare_shares(1);
     load_shares(); start_transform(1);
-    @(negedge clk_i); start_i = 0;
-    repeat (117) @(posedge clk_i);
-    @(negedge clk_i); rst_ni = 0;
-    #1;
-    if (out_valid_o || out_share0_o !== 23'd0 || out_share1_o !== 23'd0)
-      $fatal(1, "Reset did not hide results");
-    repeat (2) @(posedge clk_i);
-    @(negedge clk_i); rst_ni = 1;
-    wait_input_ready(); assert_wiped();
+    reset_during_writeback();
 
     // Zeroize with a valid output held under backpressure.
     prepare_shares(1); load_shares(); start_transform(0);

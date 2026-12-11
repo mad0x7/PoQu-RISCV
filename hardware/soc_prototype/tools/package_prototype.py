@@ -25,7 +25,7 @@ def main():
         if name in manifest: raise RuntimeError('Duplicate archive entry: '+name)
         z.write(path,name);manifest[name]=hashlib.sha256(path.read_bytes()).hexdigest()
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
-        for directory in [ROOT,NTT,MLDSA,WORKSPACE/'ibex_setup']:
+        for directory in [ROOT,NTT,MLDSA,WORKSPACE/'hardware/ibex_setup']:
             for f in sorted(directory.rglob('*')):
                 relative=f.relative_to(directory)
                 if not f.is_file() or any(part in ['.git','build','releases','__pycache__'] for part in relative.parts):continue
@@ -41,7 +41,7 @@ def main():
         for f in sorted(a.reports.rglob('*')):
             if f.is_file():add(z,f,'evidence/'+f.relative_to(a.reports).as_posix())
         for name in ['PROJECT_LEARNING_GAPS.md','PROTOTYPE_TARGETS.md']:
-            add(z,WORKSPACE/name,'source/'+name)
+            add(z,WORKSPACE/'docs'/name,'source/'+name)
         summary={'created_utc':stamp,'milestone_claimed':a.milestone,'performance_claimed':a.performance_met,
                  'files':manifest,'scope':'Evidence-backed laboratory prototype; see run guide for pass criteria'}
         z.writestr('manifest.json',json.dumps(summary,indent=2)+'\n')

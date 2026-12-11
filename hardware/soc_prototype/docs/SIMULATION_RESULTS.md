@@ -6,10 +6,7 @@ with retained RAM. Caller-visible NTT and application latency both improve in
 this simulation. **These are simulated CPU cycle measurements, not physical
 FPGA results.**
 
-Evidence: [final UART log](../build/compare-final/sim.log),
-[simulation report](../build/compare-final/sim_report.json),
-[matched benchmark JSON](../build/compare-final/benchmark.json), and
-[firmware identity](../build/compare-final/build_report.json).
+Evidence: [final UART log](../../../fpga/evidence/benchmark/compare-uart.txt) and [matched benchmark including firmware identity](../../../fpga/evidence/benchmark/benchmark.json).
 
 ## Transform latency, including offload overhead
 
@@ -71,9 +68,9 @@ variation. The ms columns are cycle-to-time conversions at the proposed 25 MHz.
 From the workspace root with the toolchain listed in the README:
 
 ```sh
-python3 soc_prototype/tools/build_firmware.py compare --label compare-final
-python3 soc_prototype/tools/build_soc.py sim compare-final
-python3 soc_prototype/tools/analyze_benchmark.py soc_prototype/build/compare-final/sim.log --scope rtl_simulation --build-report soc_prototype/build/compare-final/build_report.json --output soc_prototype/build/compare-final/benchmark.json
+python3 hardware/soc_prototype/tools/build_firmware.py compare --label compare-final
+python3 hardware/soc_prototype/tools/build_soc.py sim compare-final
+python3 hardware/soc_prototype/tools/analyze_benchmark.py hardware/soc_prototype/build/compare-final/sim.log --scope rtl_simulation --build-report hardware/soc_prototype/build/compare-final/build_report.json --output hardware/soc_prototype/build/compare-final/benchmark.json
 ```
 
 The stored `build/compare` is an earlier driver measurement. Use
@@ -87,7 +84,7 @@ ownership and uses a bounded radix fold for canonicalization. Output and
 completion polling remain bounded. The optimized RTL remains separate from the
 original working core.
 
-Vivado has not been run here. Actual BRAM inference, combined LUT/FF/BRAM/DSP
+This benchmark did not run Vivado. For the later integrated secure-boot build, see the [physical and routed evidence](../../../fpga/evidence/README.md). Actual BRAM inference, combined LUT/FF/BRAM/DSP
 use, setup/hold/pulse-width timing, bitstream programming and physical latency
 are still required. Follow [the FPGA run guide](FPGA_RUN_GUIDE.md); the previous
 92.22% placed design is a baseline, not the new design's area result.

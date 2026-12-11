@@ -16,7 +16,7 @@ def main():
         z.write(path,name)
         manifest[name]=hashlib.sha256(path.read_bytes()).hexdigest()
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
-        for directory in [ROOT,NTT,MLDSA,WORKSPACE/'ibex_setup']:
+        for directory in [ROOT,NTT,MLDSA,WORKSPACE/'hardware/ibex_setup']:
             for path in sorted(directory.rglob('*')):
                 relative=path.relative_to(directory)
                 if not path.is_file() or any(part in ['.git','build','releases','__pycache__','third_party']
@@ -37,22 +37,22 @@ def main():
         for directory in [ROOT/'build/host',ROOT/'build/bridge',NTT/'optimized/build']:
             for path in sorted(directory.rglob('*.json')):add(z,path)
         add(z,ROOT/'build/delivery_check.json')
-        for leaf in ['PROTOTYPE_TARGETS.md','PROJECT_LEARNING_GAPS.md']:add(z,WORKSPACE/leaf)
+        for leaf in ['PROTOTYPE_TARGETS.md','PROJECT_LEARNING_GAPS.md']:add(z,WORKSPACE/'docs'/leaf)
         introduction='''# FPGA preparation handoff
 
 This archive contains source, prepared firmware and local simulation evidence.
 It contains no FPGA bitstream or claimed new FPGA utilization/timing result.
 Unzip into a new directory; keep the included folder layout intact.
 
-Start with soc_prototype/docs/FPGA_RUN_GUIDE.md and soc_prototype/README.md.
-The prepared final comparison is soc_prototype/build/compare-final.
+Start with hardware/soc_prototype/docs/FPGA_RUN_GUIDE.md and hardware/soc_prototype/README.md.
+The prepared final comparison is hardware/soc_prototype/build/compare-final.
 
 Install Git, Python and requirements, plus the HDL/RISC-V/Vivado tools described
 in the README. Fetch the pinned upstream dependency from the extracted root:
 
-    python3 -m pip install -r soc_prototype/requirements.txt
-    python3 ibex_setup/tools/fetch_ibex.py
-    python3 soc_prototype/tools/check_config.py
+    python3 -m pip install -r hardware/soc_prototype/requirements.txt
+    python3 hardware/ibex_setup/tools/fetch_ibex.py
+    python3 hardware/soc_prototype/tools/check_config.py
 
 The QuantaCrypt setup is included; its Ibex Git dependency is fetched separately.
 Private WSL tooling and Git metadata are omitted. Prepared images contain public

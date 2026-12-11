@@ -36,7 +36,7 @@ multiplication reduces modulo `x^8 + x^4 + x^3 + x + 1` (`0x11b`).
    yet the ciphertext of the caller's data.
 
 The [Python script](../python/aes128_ctr.py) derives the S-box from these field
-operations and uses direct matrix coefficients. [C](../src/aes128_ctr.c) uses
+operations and uses direct matrix coefficients. [C](../c_code/aes128_ctr.c) uses
 the equivalent fixed S-box and computes multiplication by `02` with `xtime`.
 Its `MixColumns` parity identity avoids repeating the same field multiplications.
 The Python code makes the mathematics visible; the C code is a small RV32

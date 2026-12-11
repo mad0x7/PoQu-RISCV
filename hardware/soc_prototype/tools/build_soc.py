@@ -19,12 +19,12 @@ def main():
     if hashlib.sha256(image.read_bytes()).hexdigest()!=firmware_proof['mem_sha256']:
         raise RuntimeError('Firmware image hash mismatch')
     frozen_sources=source_hashes()
-    expected=json.loads((WORKSPACE/'ibex_setup/dependencies.json').read_text())['ibex']['revision']
-    ibex=WORKSPACE/'ibex_setup/third_party/ibex'
+    expected=json.loads((WORKSPACE/'hardware/ibex_setup/dependencies.json').read_text())['ibex']['revision']
+    ibex=WORKSPACE/'hardware/ibex_setup/third_party/ibex'
     head=subprocess.check_output(['git','-C',str(ibex),'rev-parse','HEAD'],text=True).strip()
     if head!=expected: raise RuntimeError('Pinned Ibex revision mismatch')
     verify_ibex_content(ibex)
-    fusesoc=shutil.which('fusesoc')
+    fusesoc=shutil.which(os.environ.get('FUSESOC', 'fusesoc'))
     if not fusesoc: raise RuntimeError('Install FuseSoC/Edalize first (see README)')
     saved_out=directory/('soc_'+a.target)
     # GNU Make/Verilator explicitly reject spaces in the build directory.

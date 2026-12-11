@@ -1,0 +1,3 @@
+Historical run • 7 December 2026 • selected output lines
+
+PASS tb_bridge: 10551 checked responses, forward/inverse and protocol recovery

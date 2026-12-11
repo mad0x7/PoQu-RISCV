@@ -24,9 +24,14 @@ module ntt_accelerator (
 );
   import ntt_pkg::*;
   typedef enum logic [3:0] {
-    S_SCRUB, S_CLEAR, S_CLEAN, S_INPUT, S_READY, S_READ, S_CAPTURE,
-    S_ISSUE, S_WAIT, S_OUT_READ, S_OUT_CAPTURE, S_OUTPUT, S_FAULT
+    S_SCRUB, S_CLEAR, S_CLEAN, S_INPUT, S_READY, S_READ, S_READ_WAIT,
+    S_CAPTURE, S_ISSUE, S_WAIT, S_OUT_READ, S_OUT_WAIT, S_OUT_CAPTURE, S_OUTPUT, S_FAULT
   } state_t;
+  typedef struct packed {
+    logic en, we;
+    logic [7:0] addr;
+    logic [22:0] data0, data1;
+  } ram_command_t;
   state_t state_q;
   // Deliberately separate storage/datapaths. Physical separation still needs
   // synthesis constraints and post-route inspection on the selected target.
@@ -40,49 +45,68 @@ module ntt_accelerator (
   logic [22:0] zeta, factor, mul_a0, mul_a1, mul_r0, mul_r1;
   logic mul_valid0, mul_valid1, mul_issue, mul_clear;
   logic [8:0] second_index, next_block;
-  logic ena, enb, wea, web;
-  logic [7:0] addra, addrb;
-  logic [22:0] wa0, wa1, wb0, wb1, ra0, ra1, rb0, rb1;
+  ram_command_t port_a_d, port_b_d;
+  ram_command_t port_a_q = '0, port_b_q = '0;
+  logic [22:0] ra0, ra1, rb0, rb1;
   logic [22:0] output0_q, output1_q;
+
+  // Only clocked commands drive BRAM pins. No asynchronous reset at this boundary.
+  always_ff @(posedge clk_i) begin
+    port_a_q <= port_a_d;
+    port_b_q <= port_b_d;
+  end
 
   // Two independent clocked port processes, no reset on memory or read flops.
   // Same-address writes are excluded by the public controller schedule.
   always_ff @(posedge clk_i) begin
-    if (ena) begin
-      ra0 <= mem0[addra]; ra1 <= mem1[addra];
-      if (wea) begin mem0[addra] <= wa0; mem1[addra] <= wa1; end
+    if (port_a_q.en) begin
+      ra0 <= mem0[port_a_q.addr]; ra1 <= mem1[port_a_q.addr];
+      if (port_a_q.we) begin
+        mem0[port_a_q.addr] <= port_a_q.data0;
+        mem1[port_a_q.addr] <= port_a_q.data1;
+      end
     end
   end
   always_ff @(posedge clk_i) begin
-    if (enb) begin
-      rb0 <= mem0[addrb]; rb1 <= mem1[addrb];
-      if (web) begin mem0[addrb] <= wb0; mem1[addrb] <= wb1; end
+    if (port_b_q.en) begin
+      rb0 <= mem0[port_b_q.addr]; rb1 <= mem1[port_b_q.addr];
+      if (port_b_q.we) begin
+        mem0[port_b_q.addr] <= port_b_q.data0;
+        mem1[port_b_q.addr] <= port_b_q.data1;
+      end
     end
   end
   always_comb begin
-    ena = 0; enb = 0; wea = 0; web = 0;
-    addra = 0; addrb = 0; wa0 = 0; wa1 = 0; wb0 = 0; wb1 = 0;
+    port_a_d = '0;
+    port_b_d = '0;
     if (rst_ni && !zeroize_i) begin
       case (state_q)
-        S_SCRUB: begin ena = 1; wea = 1; addra = scrub_index_q; end
-        S_CLEAR: begin ena = 1; enb = 1; end // read already scrubbed word 0
-        S_INPUT: if (in_valid_i && in_share0_i < Q && in_share1_i < Q) begin
-          ena = 1; wea = 1; addra = io_index_q;
-          wa0 = in_share0_i; wa1 = in_share1_i;
+        S_SCRUB: begin
+          port_a_d.en = 1'b1; port_a_d.we = 1'b1; port_a_d.addr = scrub_index_q;
         end
-        S_READ: begin ena = 1; enb = 1; addra = j_q[7:0]; addrb = second_index[7:0]; end
+        S_CLEAR: begin port_a_d.en = 1'b1; port_b_d.en = 1'b1; end
+        S_INPUT: if (in_valid_i && in_share0_i < Q && in_share1_i < Q) begin
+          port_a_d.en = 1'b1; port_a_d.we = 1'b1; port_a_d.addr = io_index_q;
+          port_a_d.data0 = in_share0_i; port_a_d.data1 = in_share1_i;
+        end
+        S_READ: begin
+          port_a_d.en = 1'b1; port_a_d.addr = j_q[7:0];
+          port_b_d.en = 1'b1; port_b_d.addr = second_index[7:0];
+        end
         S_WAIT: if (mul_valid0 && mul_valid1) begin
-          ena = 1; wea = 1; addra = j_q[7:0];
-          wa0 = scale_q ? mul_r0 : (inverse_q ? add_mod(a0_q,b0_q) : add_mod(a0_q,mul_r0));
-          wa1 = scale_q ? mul_r1 : (inverse_q ? add_mod(a1_q,b1_q) : add_mod(a1_q,mul_r1));
+          port_a_d.en = 1'b1; port_a_d.we = 1'b1; port_a_d.addr = j_q[7:0];
+          port_a_d.data0 = scale_q ? mul_r0 : (inverse_q ? add_mod(a0_q,b0_q) : add_mod(a0_q,mul_r0));
+          port_a_d.data1 = scale_q ? mul_r1 : (inverse_q ? add_mod(a1_q,b1_q) : add_mod(a1_q,mul_r1));
           if (!scale_q) begin
-            enb = 1; web = 1; addrb = second_index[7:0];
-            wb0 = inverse_q ? mul_r0 : sub_mod(a0_q,mul_r0);
-            wb1 = inverse_q ? mul_r1 : sub_mod(a1_q,mul_r1);
+            port_b_d.en = 1'b1; port_b_d.we = 1'b1; port_b_d.addr = second_index[7:0];
+            port_b_d.data0 = inverse_q ? mul_r0 : sub_mod(a0_q,mul_r0);
+            port_b_d.data1 = inverse_q ? mul_r1 : sub_mod(a1_q,mul_r1);
           end
         end
-        S_OUT_READ: begin ena = 1; addra = io_index_q; end
-        S_OUTPUT: if (out_ready_i) begin ena = 1; wea = 1; addra = io_index_q; end
+        S_OUT_READ: begin port_a_d.en = 1'b1; port_a_d.addr = io_index_q; end
+        S_OUTPUT: if (out_ready_i) begin
+          port_a_d.en = 1'b1; port_a_d.we = 1'b1; port_a_d.addr = io_index_q;
+        end
         default: begin end
       endcase
     end
@@ -97,8 +121,8 @@ module ntt_accelerator (
   assign out_share1_o = out_valid_o ? output1_q : 23'b0;
   assign out_last_o = out_valid_o && io_index_q == 8'd255;
   assign busy_o = state_q == S_SCRUB || state_q == S_CLEAR || state_q == S_CLEAN ||
-                  state_q == S_READ || state_q == S_CAPTURE ||
-                  state_q == S_OUT_READ || state_q == S_OUT_CAPTURE ||
+                  state_q == S_READ || state_q == S_READ_WAIT || state_q == S_CAPTURE ||
+                  state_q == S_OUT_READ || state_q == S_OUT_WAIT || state_q == S_OUT_CAPTURE ||
                   state_q == S_ISSUE || state_q == S_WAIT;
   assign mul_issue = state_q == S_ISSUE && !zeroize_i;
   assign mul_clear = zeroize_i || state_q == S_SCRUB ||
@@ -187,7 +211,8 @@ module ntt_accelerator (
             state_q <= S_READ;
           end
         end
-        S_READ: state_q <= S_CAPTURE;
+        S_READ: state_q <= S_READ_WAIT;
+        S_READ_WAIT: state_q <= S_CAPTURE;
         S_CAPTURE: begin
           a0_q <= ra0;
           a1_q <= ra1;
@@ -233,7 +258,8 @@ module ntt_accelerator (
             end
           end
         end
-        S_OUT_READ: state_q <= S_OUT_CAPTURE;
+        S_OUT_READ: state_q <= S_OUT_WAIT;
+        S_OUT_WAIT: state_q <= S_OUT_CAPTURE;
         S_OUT_CAPTURE: begin
           output0_q <= ra0; output1_q <= ra1;
           state_q <= S_OUTPUT;

@@ -1,0 +1,9 @@
+Historical run • 7 December 2026 • selected output lines
+
+text	   data	    bss	    dec	    hex	filename
+text	   data	    bss	    dec	    hex	filename
+ROM initialized: 25312 of 65536 bytes; signed payload: 204 bytes
+Flash slot starts at 0x800000, record at 0x820000
+7969d3d5340466173e940617f2fd4294a6e0ce8184af4c758f16f7aa6f2f461e boot.mem
+f55f7a7dfcbf5008fe44b507cc54ce986b7dc84e4cc47b14c3564b5624e2e20c flash-slot.bin
+a20053eec016314515eda7d1c38bd46c8cfbdb3388f5836ce9f4eed29e04ef4b payload.elf

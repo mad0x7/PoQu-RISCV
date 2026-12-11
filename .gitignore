@@ -1,69 +1,35 @@
-# Environment variables and secrets
 .env
 .env.*
 !.env.example
-
-# Python
+*.pem
+*.key
+demo-keys/
 __pycache__/
 *.py[cod]
 .venv/
 venv/
-
-# Temporary files
 .work/
-*.log
-*.tmp
-
-# Vivado generated files
+build/
+dist/
+.Xil/
 *.runs/
 *.cache/
 *.hw/
 *.sim/
+*.gen/
+*.ip_user_files/
 *.jou
 *.str
 *.wdb
-
-# OS/editor
-.DS_Store
-Thumbs.db
-.vscode/
-
-# Build artifacts
-**/build/
-**/dist/
-
-# Simulation outputs
-**/sim/
-**/simulation/
+*.dcp
+*.bit
+*.mcs
+*.prm
 *.vcd
 *.fst
 *.wlf
-
-# Vivado generated files
-*.runs/
-*.cache/
-*.hw/
-*.sim/
-*.jou
-*.str
-*.wdb
-
-# Secrets
-.env
-.env.*
-!.env.example
-
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-
-# Temporary files
-.work/
 *.log
 *.tmp
-
-# OS
 .DS_Store
 Thumbs.db
+.vscode/

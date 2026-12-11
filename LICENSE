@@ -1,0 +1,18 @@
+Component license notices
+=========================
+
+No blanket license was supplied for the original team RTL, firmware,
+documentation, photographs or lab artifacts. Public visibility is not a
+license grant. Ask the authors about reuse of material without express terms.
+
+Existing upstream terms are unchanged. Consult the applicable file headers and:
+
+* lowRISC Ibex (fetched separately): LICENSE, NOTICE and dependency notices
+  in the checkout identified by hardware/ibex_setup/dependencies.json.
+* software/mldsa44_ibex/LICENSE and software/mldsa44_ibex/vendor/dilithium/LICENSE.
+* software/crypto/vendor/p256-m/LICENSE and its accompanying license texts.
+* hardware/ntt_accelerator/tests/reference_dilithium/LICENSE.
+* hardware/ntt_accelerator/fpga/constraints/SOURCES.md.
+
+These notices do not relicense third-party work or grant rights not provided
+by its authors. See docs/contributions.md for provenance.

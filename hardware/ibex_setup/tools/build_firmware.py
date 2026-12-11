@@ -56,7 +56,10 @@ def build(simulation=False):
     ]
     if simulation:
         args += ["-DBLINK_CYCLES=10000u"]
-    args += [str(ROOT / "sw/start.S"), str(ROOT / "sw/main.c"), "-o", str(elf)]
+    source = ROOT / "sw/main.c"
+    if not simulation and os.environ.get("IBEX_PROGRAM"):
+        source = Path(os.environ["IBEX_PROGRAM"]).expanduser().resolve(strict=True)
+    args += ["-I", str(ROOT / "sw"), str(ROOT / "sw/start.S"), str(source), "-o", str(elf)]
     subprocess.run(args, check=True)
     subprocess.run([str(objcopy), "-O", "binary", str(elf), str(binary)], check=True)
     elf_data = elf.read_bytes()

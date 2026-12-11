@@ -7,7 +7,14 @@ static void putchar_board(char c) {
   while (*(volatile uint32_t *)(uintptr_t)BOARD_UART_STATUS & 1u) { }
   *(volatile uint32_t *)(uintptr_t)BOARD_UART_TX = (uint8_t)c;
 }
-void demo_puts(const char *s) { while (*s) putchar_board(*s++); }
+void demo_puts(const char *message) {
+  while (*message) {
+#ifdef QC_UART_CRLF
+    if (*message == '\n') putchar_board('\r');
+#endif
+    putchar_board(*message++);
+  }
+}
 void demo_hex32(uint32_t n) {
   static const char digits[] = "0123456789abcdef";
   for (int shift = 28; shift >= 0; shift -= 4) putchar_board(digits[(n >> shift) & 15]);

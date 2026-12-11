@@ -1,0 +1,10 @@
+*.pdf binary
+*.docx binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.tar.xz binary
+*.rpt -whitespace
+*.patch -whitespace
+software/mldsa44_ibex/vendor/dilithium/LICENSE -whitespace
+software/mldsa44_ibex/tests/vectors/*.json -text -diff -whitespace

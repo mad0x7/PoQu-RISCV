@@ -1,5 +1,7 @@
 # FPGA, memory, and accelerator latency: a study guide
 
+**Historical milestone.** This records the lab state at the time. For the current paths and final results, use the [reproduction guide](../docs/reproduce.md) and [board evidence](../fpga/evidence/README.md).
+
 Prepared on 22 November 2026 from your questions, the saved FPGA results, and the current sources.
 
 This is a learning roadmap for the concepts needed to interpret your results and plan integration. The checkpoints are things to learn or verify, not a judgment of your ability. Start with sections 1-5; the later sections connect them to the project.
@@ -10,7 +12,7 @@ For the implementation checklist and milestone pass criteria, use [PROTOTYPE_TAR
 
 | Item | Current evidence |
 | --- | --- |
-| Ibex executes firmware on FPGA | Startup, RAM/GPIO PASS, and UART output in `fpga_run1` |
+| Ibex executes firmware on FPGA | Startup, RAM/GPIO PASS, and UART output in the [first lab run](../fpga/lab-bringup/README.md) |
 | A small custom C program runs on Ibex | Screenshot prints the greeting and `12 + 30 = 42` |
 | Standalone NTT works on FPGA | Six forward/inverse self-test PASS lines, plus a custom ramp test |
 | ML-DSA C implementation is correct on the development computer for its supported interfaces | Stored native/reference results, including 115 supported NIST cases |
@@ -166,10 +168,10 @@ The supplied demo is a complete software baseline for pure ML-DSA-44. It generat
 
 Existing documentation is available:
 
-- [Beginner demo guide](mldsa44_ibex/mldsa44_ibex/docs/DEMO_GUIDE.md): the demo's steps and output.
-- [Code walkthrough](mldsa44_ibex/mldsa44_ibex/docs/CODE_WALKTHROUGH.md): how keygen, signing, verification, and NTT arithmetic work internally.
-- [ML-DSA README](mldsa44_ibex/mldsa44_ibex/README.md): API, platform assumptions, build instructions, and measurement scope.
-- [Validation record](mldsa44_ibex/mldsa44_ibex/docs/VALIDATION.md): what was tested and the memory figures above.
+- [Beginner demo guide](../software/mldsa44_ibex/docs/DEMO_GUIDE.md): the demo's steps and output.
+- [Code walkthrough](../software/mldsa44_ibex/docs/CODE_WALKTHROUGH.md): how keygen, signing, verification, and NTT arithmetic work internally.
+- [ML-DSA README](../software/mldsa44_ibex/README.md): API, platform assumptions, build instructions, and measurement scope.
+- [Validation record](../software/mldsa44_ibex/docs/VALIDATION.md): what was tested and the memory figures above.
 
 Its existing platform layer targets Ibex Simple System, including different RAM/output addresses from your custom board SoC. Port startup, linker layout, output, and completion behavior before a board run. Enough RAM is one requirement; platform compatibility is another.
 
@@ -270,20 +272,20 @@ A useful project result is a measured correctness/performance/resource trade-off
 ## 10. Study order and references
 
 1. Read sections 1-5 here: FPGA resources, LUT occupancy, BRAM inference, and the two memory budgets.
-2. Read [DEMO_GUIDE.md](mldsa44_ibex/mldsa44_ibex/docs/DEMO_GUIDE.md), then open `examples/demo.c` alongside it.
+2. Read [DEMO_GUIDE.md](../software/mldsa44_ibex/docs/DEMO_GUIDE.md), then open `examples/demo.c` alongside it.
 3. Read sections 7-9 here: cycles, elapsed time, and the benchmark.
-4. Read [NTT FPGA learning guide](ntt_accelerator/docs/FPGA_LEARNING_GUIDE.md), especially the RTL, resource, and performance explanations.
-5. Read [MMIO.md](ntt_accelerator/docs/MMIO.md) for how Ibex will load/start/read the accelerator.
-6. Read [ML-DSA code walkthrough](mldsa44_ibex/mldsa44_ibex/docs/CODE_WALKTHROUGH.md) for the algorithm internals.
-7. Read [SECURITY.md](ntt_accelerator/docs/SECURITY.md) before defining attack simulations or masking claims.
+4. Read [NTT FPGA learning guide](../hardware/ntt_accelerator/docs/FPGA_LEARNING_GUIDE.md), especially the RTL, resource, and performance explanations.
+5. Read [MMIO.md](../hardware/ntt_accelerator/docs/MMIO.md) for how Ibex will load/start/read the accelerator.
+6. Read [ML-DSA code walkthrough](../software/mldsa44_ibex/docs/CODE_WALKTHROUGH.md) for the algorithm internals.
+7. Read [SECURITY.md](../hardware/ntt_accelerator/docs/SECURITY.md) before defining attack simulations or masking claims.
 
 The immediate questions to resolve experimentally are the inferred memory implementation, integrated resource budget, target firmware RAM usage, and measured offload speedup. This guide documents them without claiming they have already been resolved.
 
 ### Evidence and source map
 
-- [November 16 work record](fpga_run1/WORK_RECORD_2026-11-16.md) and [small C program guide](fpga_run1/RUN_YOUR_OWN_C_PROGRAM.md): custom SoC RAM, UART, clock, and program-loading assumptions.
-- [Original NTT utilization](fpga_run1/ntt/WhatsApp%20Image%202026-11-16%20at%205.49.42%20PM.jpeg) and [optimized utilization view](fpga_run1/ntt/WhatsApp%20Image%202026-11-16%20at%207.51.32%20PM.jpeg): saved LUT figures.
-- [NTT self-test screenshot](fpga_run1/ntt/WhatsApp%20Image%202026-11-16%20at%207.51.34%20PM.jpeg): physical-board correctness results and host elapsed times.
-- [Current coefficient-memory RTL](ntt_accelerator/rtl/ntt_accelerator.sv) and [NTT README](ntt_accelerator/README.md): memory access pattern, cycles, transform contract.
-- [ML-DSA validation](mldsa44_ibex/mldsa44_ibex/docs/VALIDATION.md) and [stored signing stack report](mldsa44_ibex/build/ibex/src/sign_core.su): recorded firmware memory figures.
-- [ML-DSA linker](mldsa44_ibex/mldsa44_ibex/platform/ibex/link.ld) and [output/cycle helpers](mldsa44_ibex/mldsa44_ibex/examples/platform.c): current platform assumptions.
+- [November 16 work record](../fpga/lab-bringup/WORK_RECORD_2026-11-16.md) and [small C program guide](../fpga/lab-bringup/RUN_YOUR_OWN_C_PROGRAM.md): custom SoC RAM, UART, clock, and program-loading assumptions.
+- [Original NTT utilization](../fpga/lab-bringup/ntt/routed-design-b.jpg) and [optimized utilization view](../fpga/lab-bringup/ntt/vivado-hierarchy.jpg): saved LUT figures.
+- [NTT self-test screenshot](../fpga/lab-bringup/ntt/uart-transform.jpg): physical-board correctness results and host elapsed times.
+- [Current coefficient-memory RTL](../hardware/ntt_accelerator/rtl/ntt_accelerator.sv) and [NTT README](../hardware/ntt_accelerator/README.md): memory access pattern, cycles, transform contract.
+- [ML-DSA validation](../software/mldsa44_ibex/docs/VALIDATION.md) and [RV32 compiler stack measurements](../fpga/evidence/benchmark/sign-stack.txt): recorded firmware memory figures.
+- [ML-DSA linker](../software/mldsa44_ibex/platform/ibex/link.ld) and [output/cycle helpers](../software/mldsa44_ibex/examples/platform.c): current platform assumptions.

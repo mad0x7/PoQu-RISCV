@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 270" role="img" aria-labelledby="title desc">
+  <title id="title">QuantaCrypt boot path on Arty A7-100T</title>
+  <desc id="desc">Flash is read as data. The Ibex ROM checks version, digest, both signatures and authenticated storage. ML-DSA uses a BRAM NTT accelerator. Only the verified RAM range becomes executable.</desc>
+  <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 7 4 0 7" fill="none" stroke="#6ad5c2" stroke-width="1.4"/></marker></defs>
+  <rect width="1000" height="270" rx="12" fill="#112538"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="28" y="32" fill="#95decf" font-size="14" font-weight="bold" letter-spacing="2">QUANTACRYPT  /  BOOT SEQUENCE</text>
+    <text x="970" y="32" text-anchor="end" fill="#c8d9e6" font-size="15">Arty A7-100T  ·  RV32IMC  ·  25 MHz</text>
+    <g stroke="#6ad5c2" fill="none" stroke-width="2.5" marker-end="url(#arrow)"><path d="M232 111h65"/><path d="M630 111h65"/><path d="M465 146v34" marker-start="url(#arrow)"/></g>
+    <g fill="#203b50" stroke="#547088"><rect x="28" y="64" width="204" height="83" rx="8"/><rect x="300" y="64" width="330" height="83" rx="8"/></g>
+    <rect x="700" y="64" width="272" height="83" rx="8" fill="#194942" stroke="#65cbb2"/>
+    <rect x="300" y="184" width="330" height="61" rx="8" fill="#183142" stroke="#547088"/>
+    <g fill="#fafcff" font-size="20" font-weight="bold"><text x="44" y="93">External flash</text><text x="318" y="93">Ibex · trusted boot ROM</text><text x="718" y="93">Guarded RAM</text><text x="318" y="208" font-size="17">BRAM NTT accelerator</text></g>
+    <g fill="#d4e5ee" font-size="15"><text x="44" y="118">Signed firmware</text><text x="44" y="136">and encrypted record</text><text x="318" y="118">Version, digest, ECDSA + ML-DSA</text><text x="318" y="136">Then HMAC check and AES decrypt</text><text x="718" y="118">Commit once; execute only</text><text x="718" y="136">the verified, write-locked range</text><text x="318" y="230">Forward / inverse transforms via MMIO</text></g>
+    <text x="28" y="224" fill="#a9c1d2" font-size="14">Flash is never executed.</text><text x="700" y="224" fill="#a9c1d2" font-size="14">Any failed check: no handoff.</text>
+  </g>
+</svg>

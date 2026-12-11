@@ -15,9 +15,9 @@ for name,k in [('BOARD_GPIO','gpio_base'),('BOARD_UART_TX','uart_base'),('BOARD_
     assert int(value,16)==c[k],name
 soc=(ROOT/'rtl/ibex_ntt_soc.sv').read_text()
 assert '[0:65535]' in soc and 'instr_addr[17:2]' in soc and 'data_addr[17:2]' in soc
-assert "data_addr[31:18] == 14'b0" in soc and "data_addr[31:12] == 20'h80002" in soc
+assert "data_addr[31:18] == (SECURE_BOOT ? 14'h0800 : 14'b0)" in soc and "data_addr[31:12] == 20'h80002" in soc
 assert '.ClockHz(25_000_000)' in soc
-top=(ROOT/'rtl/prototype_arty_top.sv').read_text()
+top=(ROOT/'rtl/arty_clock_reset.sv').read_text()
 assert '.CLKFBOUT_MULT_F (8.0)' in top and '.CLKOUT0_DIVIDE_F (32.0)' in top
 link=(ROOT/'sw/link.ld').read_text()
 assert 'ORIGIN = 0, LENGTH = 0x40000' in link and '__stack_top = 0x40000' in link

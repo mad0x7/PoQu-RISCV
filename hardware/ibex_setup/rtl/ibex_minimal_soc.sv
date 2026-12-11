@@ -5,10 +5,12 @@ module ibex_minimal_soc #(
 ) (
   input  logic       clk_i,
   input  logic       rst_ni,
+  input  logic [2:0] switches_i,
   output logic [3:0] led_o,
   output logic       uart_tx_o
 );
   localparam logic [31:0] GpioOut = 32'h8000_0000;
+  localparam logic [31:0] GpioSwitches = 32'h8000_0004;
   localparam logic [31:0] UartTx = 32'h8000_1000;
   localparam logic [31:0] UartStatus = 32'h8000_1004;
 
@@ -100,7 +102,7 @@ module ibex_minimal_soc #(
   initial $readmemh(MEM_FILE, mem);
 
   logic instr_accept, instr_ram;
-  logic data_accept, data_ram, data_gpio, data_uart_tx, data_uart_status;
+  logic data_accept, data_ram, data_gpio, data_switches, data_uart_tx, data_uart_status;
   logic instr_busy_q, instr_pending_q, instr_fault_q;
   logic data_busy_q, data_pending_q, data_fault_q;
   logic instr_ram_req_q, data_ram_req_q, data_write_q;
@@ -110,12 +112,24 @@ module ibex_minimal_soc #(
   logic ram_response_q;
   logic [31:0] ram_rdata_q, mmio_rdata_q;
   logic uart_busy, uart_start;
+  (* ASYNC_REG = "TRUE" *) logic [2:0] switches_meta_q, switches_sync_q;
+
+  always_ff @(posedge clk_i or negedge rst_ni) begin
+    if (!rst_ni) begin
+      switches_meta_q <= '0;
+      switches_sync_q <= '0;
+    end else begin
+      switches_meta_q <= switches_i;
+      switches_sync_q <= switches_meta_q;
+    end
+  end
 
   assign instr_ram = (instr_addr[31:16] == 16'b0);
   assign instr_gnt = instr_req && rst_ni && !instr_busy_q;
   assign instr_accept = instr_req && instr_gnt;
   assign data_ram = (data_addr[31:16] == 16'b0);
   assign data_gpio = (data_addr[31:2] == GpioOut[31:2]);
+  assign data_switches = (data_addr[31:2] == GpioSwitches[31:2]);
   assign data_uart_tx = (data_addr[31:2] == UartTx[31:2]);
   assign data_uart_status = (data_addr[31:2] == UartStatus[31:2]);
   // A UART write waits for a free transmitter even if software skips polling.
@@ -186,11 +200,13 @@ module ibex_minimal_soc #(
       if (data_accept) begin
         ram_response_q <= data_ram;
         data_fault_q <= !(data_ram || data_gpio || data_uart_tx ||
-                         (data_uart_status && !data_we));
+                         ((data_switches || data_uart_status) && !data_we));
         mmio_rdata_q <= 32'b0;
         if (data_gpio) begin
           mmio_rdata_q <= {28'b0, led_o};
           if (data_we && data_be[0]) led_o <= data_wdata[3:0];
+        end else if (data_switches) begin
+          mmio_rdata_q <= {29'b0, switches_sync_q};
         end else if (data_uart_status) begin
           mmio_rdata_q <= {31'b0, uart_busy};
         end

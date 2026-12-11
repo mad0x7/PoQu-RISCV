@@ -7,7 +7,7 @@ processes one polynomial at a time; it does not implement an entire signer.
 
 The original core/MMIO RTL regression **passed with Icarus Verilog 12.0**. See
 [verification results](docs/VERIFICATION.md) and the machine-readable
-[run report](build/verification_report.json). FPGA synthesis, timing closure,
+[run report](../../fpga/evidence/ntt/ntt-hdl.json). FPGA synthesis, timing closure,
 and physical side-channel measurements have not been performed.
 
 ## Learn and explain this project
@@ -84,7 +84,7 @@ On this Windows workspace, Icarus has already been extracted under
 `build/tools/iverilog` and is used through WSL. In PowerShell:
 
 ```powershell
-& 'C:\Users\Dell\Desktop\minor project\ntt_accelerator\verify.ps1'
+& '.\hardware\ntt_accelerator\verify.ps1'
 ```
 
 On a fresh Debian/Ubuntu/WSL installation, the following downloads the official

@@ -1,5 +1,7 @@
 # QuantaCrypt RISC-V: classical cryptography and storage work report
 
+This is the dated component record, written before the team integration. See the [implemented boot path](../../../docs/architecture.md) and [final physical results](../../../fpga/evidence/README.md) for the subsequent work.
+
 **Workstream:** Chirag Khanna — Python references, bare-metal C, FPGA algorithm
 checks, and team secure-boot/storage integration. **Date:** 6 December 2026.
 

@@ -2,7 +2,7 @@
 
 Checked on 15 November 2026. The user selected **Digilent Arty A7-100T**.
 
-- [Digilent Arty A7-100 master XDC](https://github.com/Digilent/digilent-xdc/blob/master/Arty-A7-100-Master.xdc) identifies the Rev. D/E oscillator, UART, reset, and LED package pins used here.
+- [Digilent Arty A7-100 master XDC](https://github.com/Digilent/CABLE_SERIAL-xdc/blob/master/Arty-A7-100-Master.xdc) identifies the Rev. D/E oscillator, UART, reset, and LED package pins used here.
 - [Digilent E.0 board definition](https://github.com/Digilent/vivado-boards/blob/master/new/board_files/arty-a7-100/E.0/1.0/board.xml) gives Vivado part `xc7a100tcsg324-1`.
 - [Digilent E.2 schematic](https://digilent.com/reference/_media/programmable-logic/arty-a7/arty-a7-e2-sch.pdf) documents the board wiring and voltage rails. See the USB-UART and FPGA-bank sheets.
 - [Digilent reference-manual entry](https://digilent.com/reference/programmable-logic/arty-a7/reference-manual) is the board's operating reference. The page itself returned HTTP 403 during preparation; pin/device verification used the accessible official files above.

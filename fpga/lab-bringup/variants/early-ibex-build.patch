@@ -1,0 +1,237 @@
+--- a/ibex setup/.gitignore	
++++ b/ibex setup/.gitignore	
+@@ -1,24 +1,5 @@
+ /build/
+-/third_party/ibex/
+-/.venv/
+-__pycache__/
+-*.py[cod]
+-.Xil/
+-*.cache/
+-*.runs/
+-*.hw/
+-*.sim/
+-*.gen/
+-*.ip_user_files/
+-vivado*.log
+-vivado*.jou
+-vivado*.str
+-*.fst
+-*.vcd
+-*.wdb
+-*.dcp
+-*.bit
+-*.elf
+-*.bin
+-*.map
+-*.mem
++/tools/__pycache__/
++/.Xil/
++/vivado*.log
++/vivado*.jou
+--- a/ibex setup/Makefile	
++++ b/ibex setup/Makefile	
+@@ -1,21 +1,10 @@
+-PYTHON ?= python3
+-
+-.PHONY: help dependencies firmware simulate bitstream
+-
+-help:
+-	@echo "make dependencies - fetch the pinned upstream Ibex sources"
+-	@echo "make firmware     - build the board firmware and RAM image"
+-	@echo "make simulate     - run the two-boot Verilator regression"
+-	@echo "make bitstream    - build the Arty A7-100T bitstream with Vivado"
+-
+-dependencies:
+-	$(PYTHON) tools/fetch_ibex.py
++.PHONY: firmware simulate bitstream
+ 
+ firmware:
+-	$(PYTHON) tools/build_firmware.py
++	python3 tools/build_firmware.py
+ 
+ simulate:
+-	$(PYTHON) tools/build_soc.py sim
++	python3 tools/build_soc.py sim
+ 
+ bitstream:
+-	$(PYTHON) tools/build_soc.py synth
++	python3 tools/build_soc.py synth
+--- a/ibex setup/tools/build_firmware.py	
++++ b/ibex setup/tools/build_firmware.py	
+@@ -6,41 +6,31 @@
+ import shutil
+ import struct
+ import subprocess
+-import sys
+ 
+-from build_paths import ROOT, target_root
+-
++ROOT = Path(__file__).resolve().parents[1]
+ RAM_BYTES = 64 * 1024
+ 
+ 
+-def find_toolchain():
+-    configured = os.environ.get("IBEX_TOOLCHAIN_BIN")
+-    search_path = None
+-    location = "PATH"
+-    if configured is not None:
+-        if not configured.strip():
+-            raise RuntimeError("IBEX_TOOLCHAIN_BIN is empty; unset it or provide the toolchain bin directory")
+-        directory = Path(configured).expanduser().resolve()
+-        if not directory.is_dir():
+-            raise RuntimeError(f"IBEX_TOOLCHAIN_BIN is not a directory: {directory}")
+-        search_path = str(directory)
+-        location = str(directory)
+-    for prefix in ("riscv32-unknown-elf-", "riscv64-unknown-elf-"):
+-        for driver in ("clang", "gcc"):
+-            compiler = shutil.which(prefix + driver, path=search_path)
+-            objcopy = shutil.which(prefix + "objcopy", path=search_path)
+-            if compiler and objcopy:
+-                return compiler, objcopy, driver == "clang"
+-    raise RuntimeError(
+-        f"No RISC-V compiler and matching objcopy found in {location}. "
+-        "Install riscv32-unknown-elf- or riscv64-unknown-elf- clang/gcc and objcopy, "
+-        "then set IBEX_TOOLCHAIN_BIN to their bin directory or add them to PATH."
+-    )
++def build(simulation=False):
++    toolchain = Path(os.environ.get(
++        "IBEX_TOOLCHAIN_BIN",
++        str(Path.home() / "riscv-project/lowrisc-toolchain-rv32imcb-x86_64-20260913-1/bin"),
++    ))
++    compiler = toolchain / "riscv32-unknown-elf-clang"
++    objcopy = toolchain / "riscv32-unknown-elf-objcopy"
++    clang = compiler.is_file()
++    if not clang:
++        found = shutil.which("riscv64-unknown-elf-gcc") or shutil.which("riscv32-unknown-elf-gcc")
++        if not found:
++            raise RuntimeError("No RISC-V compiler found; set IBEX_TOOLCHAIN_BIN")
++        compiler = Path(found)
++    if not objcopy.is_file():
++        found = shutil.which("riscv64-unknown-elf-objcopy") or shutil.which("riscv32-unknown-elf-objcopy")
++        if not found:
++            raise RuntimeError("No RISC-V objcopy found")
++        objcopy = Path(found)
+ 
+-
+-def build(simulation=False):
+-    out = target_root(simulation) / "firmware"
+-    compiler, objcopy, clang = find_toolchain()
++    out = ROOT / "build/firmware"
+     out.mkdir(parents=True, exist_ok=True)
+     name = "program_sim" if simulation else "program"
+     elf, binary, mem = (out / (name + suffix) for suffix in (".elf", ".bin", ".mem"))
+@@ -60,7 +50,7 @@
+     subprocess.run(args, check=True)
+     subprocess.run([str(objcopy), "-O", "binary", str(elf), str(binary)], check=True)
+     elf_data = elf.read_bytes()
+-    if len(elf_data) < 52 or elf_data[:6] != b"\x7fELF\x01\x01" or struct.unpack_from("<I", elf_data, 24)[0] != 0x80:
++    if elf_data[:6] != b"\x7fELF\x01\x01" or struct.unpack_from("<I", elf_data, 24)[0] != 0x80:
+         raise RuntimeError("Expected ELF32 little-endian firmware with entry 0x80")
+     payload = binary.read_bytes()
+     if len(payload) > RAM_BYTES:
+@@ -78,8 +68,4 @@
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--simulation", action="store_true")
+     arguments = parser.parse_args()
+-    try:
+-        build(arguments.simulation)
+-    except (RuntimeError, OSError, subprocess.CalledProcessError) as error:
+-        print(f"Firmware build failed: {error}", file=sys.stderr)
+-        sys.exit(1)
++    build(arguments.simulation)
+--- a/ibex setup/tools/build_soc.py	
++++ b/ibex setup/tools/build_soc.py	
+@@ -1,69 +1,33 @@
+ #!/usr/bin/env python3
+-"""Build the pinned Ibex bring-up design with FuseSoC."""
++"""Use the installed Ibex sources and FuseSoC; keep all build outputs here."""
+ import argparse
+-import json
+ import os
+ from pathlib import Path
+ import shutil
+ import subprocess
+ import sys
+ 
+-from build_firmware import build
+-from build_paths import ROOT, target_root
+-
+-
+-def find_ibex():
+-    configured = os.environ.get("IBEX_ROOT")
+-    if configured is not None and not configured.strip():
+-        raise RuntimeError("IBEX_ROOT is empty; unset it or provide the Ibex checkout directory")
+-    ibex = Path(configured).expanduser().resolve() if configured else ROOT / "third_party/ibex"
+-    if not (ibex / "ibex_top.core").is_file():
+-        raise RuntimeError(
+-            f"Ibex sources not found at {ibex}. Run the dependency setup script "
+-            "or set IBEX_ROOT to an existing checkout."
+-        )
+-    try:
+-        expected = json.loads((ROOT / "dependencies.json").read_text())["ibex"]["revision"]
+-    except (OSError, ValueError, KeyError, TypeError) as error:
+-        raise RuntimeError(f"Cannot read the Ibex revision from dependencies.json: {error}") from error
+-    result = subprocess.run(
+-        ["git", "-C", str(ibex), "rev-parse", "HEAD"],
+-        capture_output=True, text=True,
+-    )
+-    if result.returncode:
+-        raise RuntimeError(f"Cannot read the Git revision of the Ibex checkout at {ibex}")
+-    actual = result.stdout.strip()
+-    if actual != expected:
+-        raise RuntimeError(
+-            f"Ibex revision mismatch at {ibex}: expected {expected}, found {actual}. "
+-            "Use a checkout at the pinned revision or run dependency setup in a fresh location. "
+-            "The existing checkout has not been changed."
+-        )
+-    return ibex
+-
+-
+-def find_fusesoc():
+-    requested = os.environ.get("FUSESOC", "fusesoc")
+-    found = shutil.which(os.path.expanduser(requested))
+-    if not found:
+-        raise RuntimeError(
+-            f"FuseSoC executable not found: {requested!r}. Activate the Python environment "
+-            "with FuseSoC installed, or set FUSESOC to its executable path."
+-        )
+-    return Path(found).absolute()
++from build_firmware import ROOT, build
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser()
+     parser.add_argument("target", choices=["sim", "synth"])
+     arguments = parser.parse_args()
+-    directory = target_root(arguments.target == "sim")
+-    ibex = find_ibex()
+-    fusesoc = find_fusesoc()
++    ibex = Path(os.environ.get("IBEX_ROOT", str(Path.home() / "riscv-project/ibex"))).resolve()
++    if not (ibex / "ibex_top.core").is_file():
++        raise RuntimeError("Ibex sources not found; set IBEX_ROOT to the existing repository")
++    candidates = [ibex / ".venv311/bin/fusesoc", ibex / ".venv/bin/fusesoc"]
++    fusesoc = next((p for p in candidates if p.is_file()), None)
++    if fusesoc is None:
++        found = shutil.which("fusesoc")
++        if not found:
++            raise RuntimeError("FuseSoC not found; activate its Python environment")
++        fusesoc = Path(found)
+     memory_image = build(simulation=arguments.target == "sim")
+-    output = directory / "fusesoc"
++    output = ROOT / "build/fusesoc"
+     output.mkdir(parents=True, exist_ok=True)
+-    log = directory / (arguments.target + ".log")
++    log = ROOT / "build" / (arguments.target + ".log")
+     env = os.environ.copy()
+     env["PATH"] = str(fusesoc.parent) + os.pathsep + env.get("PATH", "")
+     command = [
+@@ -96,6 +60,6 @@
+ if __name__ == "__main__":
+     try:
+         sys.exit(main())
+-    except (RuntimeError, OSError, subprocess.CalledProcessError) as error:
+-        print(f"Build failed: {error}", file=sys.stderr)
++    except (RuntimeError, subprocess.CalledProcessError) as error:
++        print(error, file=sys.stderr)
+         sys.exit(1)

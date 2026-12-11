@@ -1,0 +1,6 @@
+Historical run • 7 December 2026 • selected output lines
+
+PASS tb_modmul: 17123 pipeline results, 20142 add/sub/full-width reductions
+PASS tb_ntt_accelerator: 33 complete transforms; sharewise/vector correctness, fixed traces, protocol and zeroization
+PASS tb_mmio: 17466 checked responses, forward/inverse and protocol recovery
+PASS: reset, invalid commit, one-shot range, exact fetch and write boundaries
