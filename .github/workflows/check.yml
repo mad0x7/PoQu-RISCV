@@ -11,10 +11,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
       - name: Install HDL simulator
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: Check source, test vectors and documentation
         run: make check test-docs
-      - name: Verify FPGA archive checksums
-        working-directory: fpga/programming
-        run: sha256sum -c SHA256SUMS
+      - name: Recover and verify every FPGA programming image
+        run: make board-archives

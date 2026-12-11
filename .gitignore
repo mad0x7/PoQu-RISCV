@@ -25,6 +25,8 @@ dist/
 *.bit
 *.mcs
 *.prm
+/fpga/programming/secure-boot-trace.tar.xz
+/fpga/programming/secure-boot-earlier.tar.xz
 *.vcd
 *.fst
 *.wlf

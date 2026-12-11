@@ -4,9 +4,9 @@ Device and timestamps come from the bitstream headers. Each archive in the [prog
 
 | Archive | Build | Device | Built | SHA-256 of `.bit` |
 | --- | --- | --- | --- | --- |
-| [secure-boot-trace](secure-boot-trace.tar.xz) | `01_Secure_Boot/01_Final_UART_Trace/secure_arty_top.bit` | `7a100tcsg324` | 2026-12-08 16:44:42 | `bd05f97f8f0477a966703d16c4ace49021a54009cd7d37870bd0279a79083b2e` |
-| [secure-boot-earlier](secure-boot-earlier.tar.xz) | `01_Secure_Boot/02_Earlier_UART/secure_arty_top.bit` | `7a100tcsg324` | 2026-12-08 13:37:52 | `590e94ee8ae8aa97095dfe903d87849b27ef5523bb66c8fd485fcf0fccd6eecf` |
-| [secure-boot-earlier](secure-boot-earlier.tar.xz) | `01_Secure_Boot/03_Pre_UART_Demo/secure_arty_top.bit` | `7a100tcsg324` | 2026-12-08 12:29:13 | `ee2adb956990346c4a5d53fe42ea216575512f4f0bd4bb7019bd12e5d975702b` |
+| [secure-boot-trace](https://raw.githubusercontent.com/mad0x7/PoQu-RISCV/10da713fa6ce82e9028b29c1d9865ce280f09a62/fpga/programming/secure-boot-trace.tar.xz) | `01_Secure_Boot/01_Final_UART_Trace/secure_arty_top.bit` | `7a100tcsg324` | 2026-12-08 16:44:42 | `bd05f97f8f0477a966703d16c4ace49021a54009cd7d37870bd0279a79083b2e` |
+| [secure-boot-earlier](https://raw.githubusercontent.com/mad0x7/PoQu-RISCV/10da713fa6ce82e9028b29c1d9865ce280f09a62/fpga/programming/secure-boot-earlier.tar.xz) | `01_Secure_Boot/02_Earlier_UART/secure_arty_top.bit` | `7a100tcsg324` | 2026-12-08 13:37:52 | `590e94ee8ae8aa97095dfe903d87849b27ef5523bb66c8fd485fcf0fccd6eecf` |
+| [secure-boot-earlier](https://raw.githubusercontent.com/mad0x7/PoQu-RISCV/10da713fa6ce82e9028b29c1d9865ce280f09a62/fpga/programming/secure-boot-earlier.tar.xz) | `01_Secure_Boot/03_Pre_UART_Demo/secure_arty_top.bit` | `7a100tcsg324` | 2026-12-08 12:29:13 | `ee2adb956990346c4a5d53fe42ea216575512f4f0bd4bb7019bd12e5d975702b` |
 | [standalone-ntt](standalone-ntt.tar.xz) | `02_NTT/01_Optimized_SoC_Tree/ntt_fpga_top.bit` | `7a100tcsg324` | 2026-12-08 14:02:02 | `1c0fd32a9a9c0a3edb3449b4b42429ec5468c72dde89adf795d7b5edbbd2e94f` |
 | [standalone-ntt](standalone-ntt.tar.xz) | `02_NTT/02_Optimized_Desktop_GUI/ntt_fpga_top.bit` | `7a100tcsg324` | 2026-12-08 15:49:20 | `d4fbb6dd7b51f05ba40d12c39187d5deec9e368f389696ac1aec96bb87c8af15` |
 | [standalone-ntt](standalone-ntt.tar.xz) | `02_NTT/03_Optimized_Preparation/ntt_fpga_top.bit` | `7a100tcsg324` | 2026-12-07 01:45:54 | `ceaf6878ec6ca7c68aa91bee1dd7aa6aeb1788331caf58c8cc7c677ca3bfd43e` |

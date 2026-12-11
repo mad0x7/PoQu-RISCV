@@ -15,9 +15,12 @@ FW_SRC := $(ALG_C) $(wildcard $(CRYPTO)/include/*.h $(CRYPTO)/vendor/p256-m/*.h)
 .PHONY: crypto-firmware crypto-sim crypto-bitstream crypto-board
 
 help:
-	@printf '%s\n' 'make check         Host crypto, ML-DSA vectors, NTT and boot guard; no FPGA needed' 'make setup         Install Python simulation tools in .venv' 'make dependencies  Fetch the pinned Ibex revision' 'make build         Build matched ROM, payload and flash fixtures' 'make sim           Run the full secure-boot RTL matrix' 'make vivado-files  Export the board design for Vivado'
+	@printf '%s\n' 'make check         Host crypto, ML-DSA vectors, NTT and boot guard; no FPGA needed' 'make setup         Install Python simulation tools in .venv' 'make dependencies  Fetch the pinned Ibex revision' 'make build         Build matched ROM, payload and flash fixtures' 'make sim           Run the full secure-boot RTL matrix' 'make vivado-files  Export the board design for Vivado' 'make board-archives  Collect and verify the original FPGA demo files'
 
-.PHONY: help dependencies check test-mldsa test-docs
+.PHONY: help dependencies check test-mldsa test-docs board-archives
+board-archives:
+	$(PYTHON) tools/verify_fpga_archives.py
+
 dependencies:
 	$(MAKE) -C hardware/ibex_setup dependencies PYTHON="$(PYTHON)"
 

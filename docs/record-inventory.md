@@ -11,3 +11,7 @@
 | Screenshots, photographs, screen recordings and lab journals | Readable board crops, a photograph, reports and transcripts are in [FPGA evidence](../fpga/evidence/README.md). Personal desktop footage, redundant frames and academic submission copies stay in the lab archive. |
 
 The team retains the original academic submissions and editable sources. The public report, presentation and work log use the current project name. The report also replaces the submission cover and omits a device inventory identifier; its technical chapters and results are preserved. The FPGA programming inventory can be checked by content hash independently of filename. No signing keys, toolchain installations, generated build caches or personal workstation archives are required to reproduce the published tests.
+
+## What was checked against the lab collection?
+
+All 13 `.bit` files and eight `.mcs` files match the lab collection byte for byte. The eight `.prm` maps agree on addresses, timestamps and input filenames after workstation paths are removed. The two signed demo bundles remain available from this repository at the [recorded revision](../fpga/programming/RECORDED_REVISION); see the [download and offline replay instructions](../fpga/programming/README.md). From a full clone, `make board-archives` verifies the five archive checksums and every member without needing the laptop originals or an FPGA.
