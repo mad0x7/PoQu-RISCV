@@ -2,7 +2,7 @@
 
 Start with the problem. The board can read a program from external flash, but being readable tells the processor nothing about its author or whether it was changed. QuantaCrypt starts with a small trusted program, checks the candidate before allowing it to run, and checks the encrypted data that the application will use. The valid application is a separate program that confirms it received the right data. [project goals and publication scope](../record-inventory.md) · [Implemented architecture](../architecture.md)
 
-[Project map](../QUANTACRYPT_PROJECT_MAP.md) · [FPGA board](fpga-board.md) · [Ibex](ibex.md) · [NTT architecture](ntt-architecture.md) · [Cryptographic algorithms](cryptographic-algorithms.md) · [Firmware](firmware.md)
+[Project map](../project-map.md) · [FPGA board](fpga-board.md) · [Ibex](ibex.md) · [NTT architecture](ntt-architecture.md) · [Cryptographic algorithms](cryptographic-algorithms.md) · [Firmware](firmware.md)
 
 ## The pieces in plain language
 
@@ -91,6 +91,6 @@ For each rejected case the expected visible result is the rejection reason and f
 
 ## Put the stages together
 
-The original Ibex board test showed that the CPU, RAM, GPIO and UART could run a tiny program. The standalone NTT board test showed that the arithmetic and its serial interface could transform real vectors. The next SoC connected those parts so that Ibex could use the accelerator directly. The final SoC added trusted ROM, external flash loading and the guard, then used the existing CPU/NTT path while verifying the application. This is why the original program, prototype benchmark, full secure RTL suite and board boot each answer a different question. [Project progression](../QUANTACRYPT_PROJECT_MAP.md)
+The original Ibex board test showed that the CPU, RAM, GPIO and UART could run a tiny program. The standalone NTT board test showed that the arithmetic and its serial interface could transform real vectors. The next SoC connected those parts so that Ibex could use the accelerator directly. The final SoC added trusted ROM, external flash loading and the guard, then used the existing CPU/NTT path while verifying the application. This is why the original program, prototype benchmark, full secure RTL suite and board boot each answer a different question. [Project progression](../project-map.md)
 
 The complete secure RTL matrix passed. On December 8 the team booted the valid image and observed the changed-payload and signed below-floor rejections on the physical FPGA. Compare the [three board traces](../../fpga/evidence/README.md) with the [simulation matrix](../../simulation/README.md).

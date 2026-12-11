@@ -1,4 +1,4 @@
-# Project record and reading guide
+# PoQu RISC-V project map
 
 The project moved from a RAM-loaded CPU, through a standalone transform accelerator, to a boot ROM that decides whether an external image can execute. A first-time reader can follow the [project overview](../README.md); the table below is the route from each design decision to its evidence.
 

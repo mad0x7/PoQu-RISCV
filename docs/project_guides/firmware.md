@@ -2,7 +2,7 @@
 
 The final design runs two separately built bare-metal RISC-V programs. The **boot loader** starts from trusted ROM and decides whether the candidate may run. The **demo payload** arrives as signed data in flash and executes from RAM after approval. Earlier firmware brought up the CPU and measured ML-DSA operation modes from initialized RAM. That progression matters when identifying which build a result belongs to. [Bring-up firmware](../../hardware/ibex_setup/sw/main.c) · [Prototype firmware](../../hardware/soc_prototype/sw/demo_main.c) · [December build and boot, §§5–7](../../fpga/lab-integration/docs/2026-12-07-secure-boot-work-log.md)
 
-[Project map](../QUANTACRYPT_PROJECT_MAP.md) · [Full SoC walkthrough](soc-working-guide.md) · [Crypto algorithms](cryptographic-algorithms.md) · [FPGA board procedure](fpga-board.md)
+[Project map](../project-map.md) · [Full SoC walkthrough](soc-working-guide.md) · [Crypto algorithms](cryptographic-algorithms.md) · [FPGA board procedure](fpga-board.md)
 
 ## What we built
 

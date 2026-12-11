@@ -2,7 +2,7 @@
 
 The Digilent Arty A7-100T is the physical board on which we ran the Ibex bring-up, the standalone NTT and the three secure-boot cases. The FPGA part is `xc7a100tcsg324-1`. An older Desktop bitstream inspected during bring-up targeted the 35T variant, which is why the design top name alone cannot identify the right file. The submitted synopsis had listed Zynq as the proposed platform. [Ibex work record, EXP-001 and EXP-002](../../fpga/lab-bringup/WORK_RECORD_2026-11-16.md) · [project goals and publication scope](../record-inventory.md)
 
-[Project map](../QUANTACRYPT_PROJECT_MAP.md) · [Full SoC walkthrough](soc-working-guide.md) · [Firmware and memory](firmware.md)
+[Project map](../project-map.md) · [Full SoC walkthrough](soc-working-guide.md) · [Firmware and memory](firmware.md)
 
 ## What the board provides
 

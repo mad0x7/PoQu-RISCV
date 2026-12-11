@@ -2,7 +2,7 @@
 
 The accelerator computes one complete **256-point forward or inverse Number Theoretic Transform** per command. ML-DSA-44 repeatedly multiplies polynomials. The forward NTT maps coefficients into an evaluation representation where polynomial multiplication becomes pointwise multiplication. The inverse maps the result back. Our FPGA block handles the transforms. Ibex still handles the pointwise operations, SHAKE, packing and the signature decision. [NTT overview](../../hardware/ntt_accelerator/docs/PROJECT_OVERVIEW.md) · [ML-DSA walkthrough](../../software/mldsa44_ibex/docs/CODE_WALKTHROUGH.md)
 
-[Project map](../QUANTACRYPT_PROJECT_MAP.md) · [Ibex and the MMIO bridge](ibex.md#trace-one-ntt-access) · [Full SoC walkthrough](soc-working-guide.md)
+[Project map](../project-map.md) · [Ibex and the MMIO bridge](ibex.md#trace-one-ntt-access) · [Full SoC walkthrough](soc-working-guide.md)
 
 ## Architecture reference images
 

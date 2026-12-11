@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 270" role="img" aria-labelledby="title desc">
-  <title id="title">QuantaCrypt boot path on Arty A7-100T</title>
+  <title id="title">PoQu RISC-V boot path on Arty A7-100T</title>
   <desc id="desc">Flash is read as data. The Ibex ROM checks version, digest, both signatures and authenticated storage. ML-DSA uses a BRAM NTT accelerator. Only the verified RAM range becomes executable.</desc>
   <defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 7 4 0 7" fill="none" stroke="#6ad5c2" stroke-width="1.4"/></marker></defs>
   <rect width="1000" height="270" rx="12" fill="#112538"/>
   <g font-family="DejaVu Sans, sans-serif">
-    <text x="28" y="32" fill="#95decf" font-size="14" font-weight="bold" letter-spacing="2">QUANTACRYPT  /  BOOT SEQUENCE</text>
+    <text x="28" y="32" fill="#95decf" font-size="14" font-weight="bold" letter-spacing="2">PoQu RISC-V  /  BOOT SEQUENCE</text>
     <text x="970" y="32" text-anchor="end" fill="#c8d9e6" font-size="15">Arty A7-100T  ·  RV32IMC  ·  25 MHz</text>
     <g stroke="#6ad5c2" fill="none" stroke-width="2.5" marker-end="url(#arrow)"><path d="M232 111h65"/><path d="M630 111h65"/><path d="M465 146v34" marker-start="url(#arrow)"/></g>
     <g fill="#203b50" stroke="#547088"><rect x="28" y="64" width="204" height="83" rx="8"/><rect x="300" y="64" width="330" height="83" rx="8"/></g>

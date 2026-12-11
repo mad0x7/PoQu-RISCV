@@ -2,7 +2,7 @@
 
 Four C implementations run on Ibex. **SHA-256** checks whether the staged firmware matches its manifest. **ECDSA P-256** authenticates that manifest as the classical half of hybrid boot. **HMAC-SHA-256** checks the protected record and its metadata. **AES-128-CTR** recovers the record after it passes HMAC. The board’s NTT accelerator serves the separate ML-DSA-44 check. [December integration sources](../../fpga/lab-integration/docs/sources.md) · [Firmware and record formats](../architecture.md)
 
-[Project map](../QUANTACRYPT_PROJECT_MAP.md) · [Firmware guide](firmware.md) · [Full SoC walkthrough](soc-working-guide.md)
+[Project map](../project-map.md) · [Firmware guide](firmware.md) · [Full SoC walkthrough](soc-working-guide.md)
 
 ## SHA-256 checks the firmware bytes
 
